@@ -114,6 +114,66 @@ def workflow(base, name, parcels):
         request(path, 409)
         request('/parcels/'+'f'*64+'/verify', 404)
         return {'verified_frames': receipt['wave']['sample_frames'], 'tamper_status': 409}
+    if name == 'recheck':
+        receipt = release()
+        path = '/parcels/'+receipt['id']+'/recheck'
+        full = request(path+'?start=1&end=4&profile=soft')
+        assert full['parcel'] == receipt['id'] and full['capture'] == 'cinder-a'
+        assert full['reel_same'] and full['gauge_same'] and full['profile'] == 'soft'
+        assert full['totals'] == {'rows': 6000, 'audible_rows': 6000, 'sound_rows': 4000,
+                                  'confirmed_rows': 2982, 'weak_rows': 3018}
+        assert [(r['row_start'], r['row_end'], r['kind']) for r in full['audible']] == [
+            (2000, 3770, 'sound'), (3770, 5770, 'silence'), (5770, 8000, 'sound')]
+        assert [(r['row_start'], r['row_end']) for r in full['weak'] if r['reason'] == 'silence_match'] == [(3770, 5770)]
+        assert all(r['reason'] in ('rail_match', 'silence_match') for r in full['weak'])
+        assert all(r['basis'] == 'position' for r in full['confirmed'] if r['row_end'] <= 7770)
+        assert all(r['basis'] == 'reading' for r in full['confirmed'] if r['row_start'] >= 7770)
+        covered = sorted((r['row_start'], r['row_end']) for r in full['confirmed'])
+        covered += sorted((r['row_start'], r['row_end']) for r in full['weak'] if r['reason'] == 'rail_match')
+        covered.sort()
+        merged = []
+        for start, end in covered:
+            if merged and merged[-1][1] == start:
+                merged[-1][1] = end
+            else:
+                merged.append([start, end])
+        assert merged == [[2000, 3770], [5770, 8000]]
+        assert [(p['frame'], p['state']) for p in full['pictures']] == [(4, 'unrecorded')]
+        default = request(path)
+        assert default['totals'] == full['totals'] and default['segment'] == {'start': 1, 'end': 4}
+        part = request(path+'?start=2&end=3')
+        assert part['totals']['rows'] == 2000 and part['totals']['sound_rows'] == 230
+        assert [(r['row_start'], r['row_end'], r['kind']) for r in part['audible']] == [
+            (4000, 5770, 'silence'), (5770, 6000, 'sound')]
+        assert all(r['basis'] == 'position' for r in part['confirmed'])
+        assert part['pictures'] == []
+        other = request(path+'?start=1&end=4&profile=bench')
+        assert not other['gauge_same'] and other['frozen_profile'] == 'soft'
+        assert other['totals'] == {'rows': 6000, 'audible_rows': 2000, 'sound_rows': 0,
+                                   'confirmed_rows': 0, 'weak_rows': 6000}
+        assert [(r['row_start'], r['row_end'], r['reason']) for r in other['weak']] == [
+            (2000, 3770, 'different_sound'), (3770, 5770, 'silence_match'), (5770, 8000, 'different_sound')]
+        clipped = request(capture+'release?start=4&end=7&profile=bench', 201, 'POST')
+        rail = request('/parcels/'+clipped['id']+'/recheck?start=4&end=7&profile=bench')
+        assert [(r['row_start'], r['row_end'], r['reason']) for r in rail['weak']] == [
+            (9890, 9925, 'rail_match'), (13770, 14000, 'silence_match')]
+        assert [(r['row_start'], r['row_end'], r['basis']) for r in rail['confirmed']] == [
+            (8000, 9890, 'position'), (9925, 13770, 'position')]
+        assert [(r['row_start'], r['row_end'], r['kind']) for r in rail['audible']] == [
+            (8000, 13770, 'sound'), (13770, 14000, 'silence')]
+        request(path+'?start=0&end=4', 400)
+        request(path+'?start=1&end=9', 400)
+        request(path+'?start=2&end=2', 400)
+        request(path+'?start=1&end=4&profile=absent', 400)
+        request('/parcels/'+'f'*64+'/recheck', 404)
+        blob = parcels / (receipt['id']+'.zip')
+        corrupt = bytearray(blob.read_bytes())
+        corrupt[50] ^= 1
+        blob.write_bytes(corrupt)
+        request(path, 409)
+        release()
+        assert request(path)['parcel'] == receipt['id']
+        return {'confirmed_rows': full['totals']['confirmed_rows'], 'rail_rows': 35, 'tamper_status': 409}
     if name == 'workbench':
         first = request('/').decode()
         assert 'data-reel="cinder-a"' in first and '画格探针' in first
@@ -152,7 +212,7 @@ def workflow(base, name, parcels):
 
 def main():
     names = (
-        'intake calibration register coverage trace audition compare overlay release verify '
+        'intake calibration register coverage trace audition compare overlay release verify recheck '
         'workbench window-inspection strip-projection'
     ).split()
     cli = argparse.ArgumentParser(description=__doc__)

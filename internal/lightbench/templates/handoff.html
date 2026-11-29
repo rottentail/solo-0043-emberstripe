@@ -7,5 +7,12 @@
     <button id="verify-button" type="button" class="secondary" hidden>校验交接包</button>
   </div>
   <p id="parcel-status" class="parcel-status" role="status"></p>
+  <form id="recheck-form" class="recheck-form" aria-label="重现核对区间" hidden>
+    <span id="recheck-scope" class="recheck-scope"></span>
+    <label>起始画格<input name="start" type="number" required></label>
+    <label>截止画格<input name="end" type="number" required></label>
+    <button type="submit" class="secondary">重现核对</button>
+  </form>
+  <div id="recheck-result" class="recheck-result" aria-live="polite"></div>
 </section>
 {{end}}

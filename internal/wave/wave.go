@@ -36,6 +36,18 @@ func Encode(rate int, samples []int16) []byte {
 	return b
 }
 
+// Decode inspects the container and returns its interleaved signed samples.
+func Decode(b []byte) ([]int16, error) {
+	if _, err := Inspect(b); err != nil {
+		return nil, err
+	}
+	samples := make([]int16, (len(b)-headerBytes)/2)
+	for i := range samples {
+		samples[i] = int16(binary.LittleEndian.Uint16(b[headerBytes+i*2:]))
+	}
+	return samples, nil
+}
+
 func Inspect(b []byte) (Header, error) {
 	le := binary.LittleEndian
 	if len(b) < headerBytes || string(b[:4]) != "RIFF" || string(b[8:16]) != "WAVEfmt " || string(b[36:40]) != "data" || int(le.Uint32(b[4:])) != len(b)-8 || int(le.Uint32(b[40:])) != len(b)-headerBytes || (len(b)-headerBytes)%blockBytes != 0 {

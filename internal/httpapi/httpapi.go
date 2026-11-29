@@ -51,6 +51,50 @@ func New(s *station.Station) http.Handler {
 		}
 		write(w, 200, v)
 	})
+	mux.HandleFunc("GET /parcels/{id}/recheck", func(w http.ResponseWriter, r *http.Request) {
+		b, err := s.Store.Read(r.PathValue("id"))
+		if err != nil {
+			parcelError(w, err)
+			return
+		}
+		receipt, samples, err := parcel.Sound(b)
+		if err != nil {
+			parcelError(w, err)
+			return
+		}
+		reel, ok := s.Reel(receipt.Index.Capture)
+		if !ok {
+			write(w, 404, map[string]string{"error": "parcel capture unavailable"})
+			return
+		}
+		segment := receipt.Index.Window
+		query := r.URL.Query()
+		for _, bound := range []struct {
+			raw   string
+			field *int
+		}{{query.Get("start"), &segment.Start}, {query.Get("end"), &segment.End}} {
+			if bound.raw == "" {
+				continue
+			}
+			value, err := strconv.Atoi(bound.raw)
+			if err != nil {
+				invalid(w, "start and end must be picture frame integers")
+				return
+			}
+			*bound.field = value
+		}
+		result, err := station.Recheck(reel, receipt, samples, segment, query.Get("profile"))
+		if err != nil {
+			var conflict *station.RecheckConflict
+			if errors.As(err, &conflict) {
+				write(w, 409, map[string]string{"error": "capture geometry changed since the parcel was frozen"})
+				return
+			}
+			invalid(w, err.Error())
+			return
+		}
+		write(w, 200, result)
+	})
 	// Bound concurrent readers so bursts cannot multiply large image renders.
 	slots := make(chan struct{}, 3)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

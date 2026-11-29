@@ -120,44 +120,63 @@ func (s Store) Read(id string) ([]byte, error) {
 }
 
 func Verify(data []byte) (Receipt, error) {
+	receipt, _, err := open(data)
+	return receipt, err
+}
+
+// Sound verifies a parcel and also decodes its frozen PCM track, so a
+// reproduction check can compare the frozen samples against current material.
+func Sound(data []byte) (Receipt, []int16, error) {
+	receipt, pcm, err := open(data)
+	if err != nil {
+		return Receipt{}, nil, err
+	}
+	samples, err := wave.Decode(pcm)
+	if err != nil {
+		return Receipt{}, nil, err
+	}
+	return receipt, samples, nil
+}
+
+func open(data []byte) (Receipt, []byte, error) {
 	if len(data) > maxBytes {
-		return Receipt{}, errors.New("parcel exceeds size limit")
+		return Receipt{}, nil, errors.New("parcel exceeds size limit")
 	}
 	r, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 	if err != nil || len(r.File) != 2 {
-		return Receipt{}, errors.New("expected a two-entry sound parcel")
+		return Receipt{}, nil, errors.New("expected a two-entry sound parcel")
 	}
 	files := make(map[string][]byte, 2)
 	for _, f := range r.File {
 		if (f.Name != "register.json" && f.Name != "sound.wav") || files[f.Name] != nil || f.UncompressedSize64 > maxBytes {
-			return Receipt{}, errors.New("invalid parcel entry")
+			return Receipt{}, nil, errors.New("invalid parcel entry")
 		}
 		src, err := f.Open()
 		if err != nil {
-			return Receipt{}, err
+			return Receipt{}, nil, err
 		}
 		content, readErr := io.ReadAll(io.LimitReader(src, maxBytes+1))
 		if err = errors.Join(readErr, src.Close()); err != nil {
-			return Receipt{}, err
+			return Receipt{}, nil, err
 		}
 		if len(content) > maxBytes {
-			return Receipt{}, errors.New("oversized parcel entry")
+			return Receipt{}, nil, errors.New("oversized parcel entry")
 		}
 		files[f.Name] = content
 	}
 	var idx Index
 	if err := json.Unmarshal(files["register.json"], &idx); err != nil {
-		return Receipt{}, err
+		return Receipt{}, nil, err
 	}
 	pcm := files["sound.wav"]
 	header, err := wave.Inspect(pcm)
 	if err != nil {
-		return Receipt{}, err
+		return Receipt{}, nil, err
 	}
 	if err := verifyClock(idx, header, pcm); err != nil {
-		return Receipt{}, err
+		return Receipt{}, nil, err
 	}
-	return Receipt{ID: digest(data), Bytes: len(data), Index: idx, Wave: header}, nil
+	return Receipt{ID: digest(data), Bytes: len(data), Index: idx, Wave: header}, pcm, nil
 }
 
 func verifyClock(idx Index, h wave.Header, pcm []byte) error {
