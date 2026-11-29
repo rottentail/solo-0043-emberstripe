@@ -49,4 +49,10 @@ python3 examples/walkthrough.py all
 python3 examples/walkthrough.py release
 ```
 
-独立单元与浏览器回归测试套件延后至后续任务。上面的复走检查使用同一个 Go 服务，通过 HTTP 观察页面、WAV、PNG、JSON、ZIP 和失败状态。
+上面的复走检查使用同一个 Go 服务，通过 HTTP 观察页面、WAV、PNG、JSON、ZIP 和失败状态。浏览器到 Go 的对位回归由独立套件覆盖：
+
+```sh
+python3 examples/parity.py all
+```
+
+该套件复刻工作台内嵌脚本的坐标公式，在两份 48 kHz 样卷上先改变窗口起点，再从波形附近定位并试听，区分只对上媒体秒数、只对上画格标签与真正对到同一原始声槽行三种结果。期望值直接解码扫描目录里的 `strip.json` 与 `emulsion-*.png` 独立计算，不经过待测接口；缺页边缘与窗口切换前后的观测一并纳入。

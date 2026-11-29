@@ -319,6 +319,30 @@
         "register",
         "station"
       ]
+    },
+    {
+      "id": "browser-parity",
+      "name": "浏览器到 Go 的画格行对位回归",
+      "entry": "GET /lightbench/{reel}/window 与 GET /captures/{reel}/audition",
+      "steps": [
+        "改变窗口起点并逐项核对窗口 JSON 与独立模型",
+        "从波形与覆盖区段定位探针并核对缺页及卷界边缘",
+        "试听当前窗口并逐字节重算 WAV 与播放定位",
+        "区分媒体秒数、画格标签与原始声槽行三种对位"
+      ],
+      "success": "浏览器坐标、Go 接口与独立模型落到同一源声槽行",
+      "failure": "任一层级的源行、采样或字节不一致即断言失败",
+      "verification": "python3 examples/parity.py all",
+      "module_ids": [
+        "bench-controls",
+        "lightbench",
+        "httpapi",
+        "register",
+        "readout",
+        "wave",
+        "capture",
+        "gauge"
+      ]
     }
   ],
   "complexity": {
