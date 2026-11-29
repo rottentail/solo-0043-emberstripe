@@ -5,10 +5,20 @@
     <div class="lane-labels" aria-hidden="true"><span>左</span><span>右</span></div>
     <canvas id="waveform" aria-label="双声道波形，点击定位画格行"></canvas>
   </div>
+  <p id="scope-level" class="scope-level" role="note"></p>
   <div class="scope-legend" aria-label="取样覆盖图例">
-    <span class="readable">可读</span><span class="missing">声槽缺页</span><span class="outside">移出卷界</span>
+    <span class="readable">可读</span><span class="missing">声槽缺页</span><span class="outside">移出卷界</span><span class="clipped">削顶</span>
   </div>
   <div id="coverage-list" class="coverage-list" aria-label="声槽覆盖区间"></div>
+  <div class="scale-bar" aria-label="能量刻度">
+    <span id="scale-state" class="scale-state">随窗自适应</span>
+    <label class="scale-field">刻度<input id="scale-value" type="number" min="1" max="32767" inputmode="numeric"></label>
+    <button type="button" id="scale-lock" class="secondary">锁定此刻度</button>
+    <button type="button" id="scale-unlock" class="secondary" disabled>回到自适应</button>
+    <button type="button" id="scale-recall" class="secondary" hidden>回到该次听审</button>
+    <span id="scale-status" class="section-note" role="status"></span>
+  </div>
+  <p id="scale-note" class="scale-note" role="note"></p>
   <div class="audition"><button type="button" id="audition-button" disabled>载入试听</button><audio id="audition-media" controls preload="none" aria-label="当前区间的双声道试听" hidden></audio><span id="audition-status" role="status"></span></div>
 </section>
 {{end}}

@@ -6,7 +6,7 @@
   </div>
   {{if .Active}}
   <form id="window-form" class="window-form" aria-label="画格窗口">
-    <label>起始画格<input name="start" type="number" min="0" max="{{.Reel.Frames}}" value="0" required></label>
+    <label>起始画格<input name="start" type="number" min="0" max="{{.Reel.Frames}}" value="{{.InitialStart}}" required></label>
     <label>截止画格<input name="end" type="number" min="1" max="{{.Reel.Frames}}" value="{{.InitialEnd}}" required></label>
     <label>光学标定<select name="profile">{{range .Profiles}}<option value="{{.ID}}" {{if .Selected}}selected{{end}} {{if not .Usable}}disabled{{end}}>{{.ID}}{{if not .Usable}} · 不可用{{end}}</option>{{end}}</select></label>
     <button type="submit">应用区间</button>

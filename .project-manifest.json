@@ -61,7 +61,7 @@
     {
       "id": "bench-controls",
       "path": "internal/lightbench/assets/scripts",
-      "responsibility": "编排浏览器工作窗、探针、双声道绘图、试听和冻结结果"
+      "responsibility": "编排浏览器工作窗、探针、双声道绘图、能量刻度、试听和冻结结果"
     }
   ],
   "workflows": [
@@ -297,6 +297,27 @@
         "register",
         "gauge",
         "readout"
+      ]
+    },
+    {
+      "id": "energy-scale",
+      "name": "锁定并回顾能量刻度",
+      "entry": "GET /lightbench/{reel}/window",
+      "steps": [
+        "只统计可读行的幅度分布，缺页与卷外补零不进入刻度",
+        "削顶声道不参与百分位，避免单槽削顶压扁真实极值",
+        "锁定当前刻度并随相册工作窗写入 URL 以便回顾",
+        "换卷后按标定端点比较，明确是否可沿用"
+      ],
+      "success": "同一刻度可跨相邻窗口比较，视野很短时仍分辨小幅变化",
+      "failure": "换卷或换标定后刻度端点不一致时给出明确提示",
+      "verification": "python3 examples/walkthrough.py energy-scale",
+      "module_ids": [
+        "lightbench",
+        "bench-controls",
+        "bench-page",
+        "readout",
+        "register"
       ]
     },
     {

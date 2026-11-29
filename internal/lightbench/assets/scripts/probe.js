@@ -4,13 +4,14 @@ export function probe(root, onPosition) {
   const form = root.querySelector('#probe-form');
   const badge = root.querySelector('#probe-badge');
   const readings = root.querySelector('#probe-values');
-  let data, pending;
+  let data, pending, scale;
+  const percent = (sample) => scale ? `${(sample / scale * 100).toFixed(1)}%` : '—';
 
   function value(key, text = '—') {
     readings.querySelector(`[data-value="${key}"]`).textContent = text;
   }
   function clear() {
-    for (const key of ['position', 'source', 'gray', 'sample', 'clipped']) value(key);
+    for (const key of ['position', 'source', 'gray', 'sample', 'level', 'clipped']) value(key);
   }
 
   form.addEventListener('submit', (event) => {
@@ -27,6 +28,8 @@ export function probe(root, onPosition) {
       form.elements.row.max = data.rows_per_frame - 1;
       form.querySelector('button').disabled = false;
     },
+    // The shared scale refreshes the percentage without re-reading the sample.
+    setScale(level) { scale = level; if (data?.profile) value('level', '—'); },
     async select(frame, row) {
       pending?.abort();
       const controller = new AbortController();
@@ -45,9 +48,11 @@ export function probe(root, onPosition) {
         if (result.status === 'readable') {
           value('gray', result.gray.map(compactNumber).join(' / '));
           value('sample', result.sample.join(' / '));
+          value('level', result.sample.map(percent).join(' / '));
           value('clipped', result.clipped.map((flag) => flag ? '是' : '否').join(' / '));
         } else {
           value('sample', '0 / 0（补零）');
+          value('level', '不参与刻度');
         }
       } catch (error) {
         if (pending === controller && !controller.signal.aborted) badge.textContent = error.message;

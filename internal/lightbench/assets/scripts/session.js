@@ -17,6 +17,9 @@ export function windowController(root, onWindow) {
     try {
       const data = await request(benchURL(reel, 'window', params));
       current = { ...data, reel, params };
+      // The page URL carries the applied window and calibration so a locked
+      // scale can be recalled later without re-deciding the audition.
+      history.replaceState(null, '', `${location.pathname}?${new URLSearchParams(params)}`);
       message.textContent = `当前窗口 ${data.window.start}–${data.window.end - 1} 格 · 标定 ${data.profile.profile}`;
       onWindow(current);
     } catch (error) {

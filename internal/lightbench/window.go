@@ -3,6 +3,7 @@ package lightbench
 import (
 	"net/http"
 
+	"github.com/rottentail/solo-0043-emberstripe/internal/capture"
 	"github.com/rottentail/solo-0043-emberstripe/internal/gauge"
 	"github.com/rottentail/solo-0043-emberstripe/internal/register"
 	"github.com/rottentail/solo-0043-emberstripe/internal/station"
@@ -18,13 +19,15 @@ type frameCoverage struct {
 }
 
 type windowReadout struct {
-	Window   register.Window `json:"window"`
-	Rate     int             `json:"rate"`
-	Rows     int             `json:"rows_per_frame"`
-	Profile  gauge.Gauge     `json:"profile"`
-	Frames   []frameCoverage `json:"frames"`
-	Coverage []register.Run  `json:"coverage"`
-	Envelope []amplitudeBin  `json:"envelope"`
+	Window       register.Window        `json:"window"`
+	Rate         int                    `json:"rate"`
+	Rows         int                    `json:"rows_per_frame"`
+	Profile      gauge.Gauge            `json:"profile"`
+	Calibrations map[string]gauge.Gauge `json:"calibrations"`
+	Frames       []frameCoverage        `json:"frames"`
+	Coverage     []register.Run         `json:"coverage"`
+	Envelope     []amplitudeBin         `json:"envelope"`
+	Scale        amplitudeScale         `json:"scale"`
 }
 
 func (b *bench) window(w http.ResponseWriter, r *http.Request) {
@@ -42,9 +45,10 @@ func (b *bench) window(w http.ResponseWriter, r *http.Request) {
 		problem(w, http.StatusUnprocessableEntity, "该标定缺少参考页或灰阶对比不足。")
 		return
 	}
+	envelope, scale := summarize(render, window.Start*reel.Rows)
 	result := windowReadout{
 		Window: window, Rate: register.Rate(reel.Header), Rows: reel.Rows, Profile: calibration,
-		Coverage: render.Coverage, Envelope: summarize(render, window.Start*reel.Rows),
+		Calibrations: calibrations(reel), Coverage: render.Coverage, Envelope: envelope, Scale: scale,
 	}
 	for frame := window.Start; frame < window.End; frame++ {
 		sheet := reel.Sheets[frame]
@@ -64,4 +68,16 @@ func (b *bench) window(w http.ResponseWriter, r *http.Request) {
 		result.Frames = append(result.Frames, coverage)
 	}
 	writeJSON(w, http.StatusOK, result)
+}
+
+// calibrations reports every usable profile on the reel so the browser can
+// judge whether a locked scale measured on another reel still applies here.
+func calibrations(reel *capture.Reel) map[string]gauge.Gauge {
+	result := make(map[string]gauge.Gauge)
+	for _, profile := range reel.Profiles {
+		if measured, err := gauge.Measure(reel, profile.ID); err == nil {
+			result[profile.ID] = measured
+		}
+	}
+	return result
 }

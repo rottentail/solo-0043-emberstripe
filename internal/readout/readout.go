@@ -21,6 +21,9 @@ type Render struct {
 	Samples  []int16        `json:"-"`
 	Coverage []register.Run `json:"coverage"`
 	Clipped  [2]int         `json:"clipped"`
+	// ClipMask flags rows whose calibrated value fell outside the lane
+	// reference, indexed from the window origin (offset by two per row).
+	ClipMask [2][]bool `json:"-"`
 }
 
 type Difference struct {
@@ -56,7 +59,10 @@ func measure(reel *capture.Reel, a register.Address, g gauge.Gauge) (gray [2]flo
 }
 
 func Extract(reel *capture.Reel, g gauge.Gauge, w register.Window) Render {
-	result := Render{Samples: make([]int16, 2*(w.End-w.Start)*reel.Rows), Coverage: register.Coverage(reel, w)}
+	rows := (w.End - w.Start) * reel.Rows
+	result := Render{Samples: make([]int16, 2*rows), Coverage: register.Coverage(reel, w)}
+	result.ClipMask[0] = make([]bool, rows)
+	result.ClipMask[1] = make([]bool, rows)
 	origin := w.Start * reel.Rows
 	for _, run := range result.Coverage {
 		if run.Status != register.Readable {
@@ -70,6 +76,7 @@ func Extract(reel *capture.Reel, g gauge.Gauge, w register.Window) Render {
 			for lane, over := range clipped {
 				if over {
 					result.Clipped[lane]++
+					result.ClipMask[lane][row-origin] = true
 				}
 			}
 		}

@@ -135,9 +135,34 @@ def workflow(base, name, parcels):
         assert any(item['readable'] == 0 for item in bins)
         assert any(0 < item['readable'] < item['end'] - item['start'] for item in bins)
         assert any(item['min'] != item['max'] for item in bins if item['readable'])
+        assert data['scale']['readable_rows'] == 4000 and data['scale']['zero_fill_rows'] == 2000
+        assert 0 < data['scale']['auto'] < 32767
+        assert set(data['calibrations']) == {'bench', 'soft'}
         request(path.replace('profile=bench', 'profile=absent'), 422)
         request(path.replace('end=4', 'end=1'), 400)
         return {'coverage_runs': len(data['coverage']), 'readable_rows': 4000, 'envelope_bins': len(bins)}
+    if name == 'energy-scale':
+        # A window that is mostly zero fill must not shrink the readable
+        # amplitude, and an all-missing lane must not pin the shared scale.
+        gap = request('/lightbench/vireo-b/window?start=3&end=4&profile=bench')
+        dense = request('/lightbench/cinder-a/window?start=1&end=4&profile=bench')
+        assert gap['scale']['zero_fill_rows'] > gap['scale']['readable_rows']
+        assert gap['scale']['readable_rows'] > 0
+        assert 0 < gap['scale']['auto'] < 32767
+        assert any(item['readable'] for item in gap['envelope'])
+        assert gap['scale']['auto'] == dense['scale']['auto'] or abs(gap['scale']['auto'] - dense['scale']['auto']) <= 1024
+        # The fixture drives one right lane into an over-clear patch: that lane
+        # is marked clipped and kept out of the automatic level.
+        clipped = request('/lightbench/cinder-a/window?start=4&end=6&profile=bench')
+        assert clipped['scale']['lanes'][1]['clipped'] > 0
+        assert clipped['scale']['lanes'][0]['clipped'] == 0
+        assert any(bin['clipped'][1] for bin in clipped['envelope'])
+        assert not any(bin['clipped'][0] for bin in clipped['envelope'])
+        assert clipped['scale']['auto'] >= clipped['scale']['lanes'][0]['level']
+        request('/lightbench/vireo-b/window?start=3&end=4&profile=absent', 422)
+        request('/lightbench/vireo-b/window?start=3&end=2&profile=bench', 400)
+        return {'gap_scale': gap['scale']['auto'], 'gap_readable': gap['scale']['readable_rows'],
+                'gap_zero_fill': gap['scale']['zero_fill_rows'], 'clipped_rows': clipped['scale']['lanes'][1]['clipped']}
     if name == 'strip-projection':
         prefix = '/lightbench/cinder-a/strip?frame='
         original = request(prefix+'1')
@@ -153,7 +178,7 @@ def workflow(base, name, parcels):
 def main():
     names = (
         'intake calibration register coverage trace audition compare overlay release verify '
-        'workbench window-inspection strip-projection'
+        'workbench window-inspection energy-scale strip-projection'
     ).split()
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('workflow', choices=['all', *names])
