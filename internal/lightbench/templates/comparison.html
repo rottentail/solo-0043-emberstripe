@@ -5,6 +5,7 @@
     <div><dt>左声槽暗／亮</dt><dd data-value="left">—</dd></div>
     <div><dt>右声槽暗／亮</dt><dd data-value="right">—</dd></div>
   </dl>
+  <button type="button" id="inspection-entry" class="secondary" disabled>查验参考页（圈选灰尘）</button>
   {{if .Alternative}}
   <form id="compare-form" class="compare-form" aria-label="选择对照标定">
     <label>对照标定<select name="against">{{range .Profiles}}{{if .Usable}}<option value="{{.ID}}">{{.ID}}</option>{{end}}{{end}}</select></label>

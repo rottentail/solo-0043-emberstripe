@@ -1,0 +1,34 @@
+{{define "inspection"}}
+<section id="inspection-panel" class="detail inspection" aria-labelledby="inspection-title" hidden>
+  <div class="section-head">
+    <h2 id="inspection-title">标定参考页查验</h2>
+    <button type="button" id="inspection-close" class="secondary">关闭查验</button>
+  </div>
+  <p id="inspection-status" class="small muted" role="status">正在定位实际参考页…</p>
+  <p class="small muted">查验只影响本面板内的对照与试听；关闭后面板外的画格窗、探针和原试听仍保持原来那次听审。</p>
+  <div id="inspection-references" class="inspection-references"></div>
+  <div class="inspection-canvas-wrap">
+    <img id="inspection-image" alt="所选参考页的声槽灰阶与标定行段" hidden>
+    <p id="inspection-image-status" class="small muted">选择参考页后在此圈选可疑局部。</p>
+    <canvas id="inspection-canvas" aria-label="在参考页上按住拖动圈选可疑局部"></canvas>
+  </div>
+  <form id="inspection-form" class="inspection-form" aria-label="查验圈选范围">
+    <label>参考页<input name="frame" type="number" min="0" readonly></label>
+    <label>起始行<input name="start" type="number" min="0" readonly></label>
+    <label>结束行<input name="end" type="number" min="1" readonly></label>
+    <label>触及声槽<select name="lanes">
+      <option value="left,right">两个槽</option>
+      <option value="left">仅左槽</option>
+      <option value="right">仅右槽</option>
+    </select></label>
+    <button type="submit" disabled>按圈选比较</button>
+    <button type="button" id="inspection-clear" class="secondary" disabled>重圈</button>
+  </form>
+  <div id="inspection-result" class="inspection-result" aria-live="polite"></div>
+  <div class="audition inspection-audition">
+    <button type="button" id="inspection-audition-button" class="secondary" disabled>载入避开后的试听</button>
+    <audio id="inspection-media" controls preload="none" aria-label="避开圈选范围后的双声道试听" hidden></audio>
+    <span id="inspection-audition-status" class="small muted" role="status"></span>
+  </div>
+</section>
+{{end}}

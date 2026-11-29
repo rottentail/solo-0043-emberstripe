@@ -44,7 +44,7 @@ def workflow(base, name, parcels):
         return {'available': head['available'], 'rate': head['sample_rate']}
     if name == 'calibration':
         gauge = get('calibration?profile=bench')
-        assert gauge['lanes'] == [{'dark': 6000, 'clear': 55000}, {'dark': 8200, 'clear': 50200}]
+        assert gauge['lanes'] == [{'dark': 6000, 'clear': 55000}, {'dark': 12155.555555555555, 'clear': 50200}]
         for profile in ('flat', 'absent', 'nope'):
             get('calibration?profile='+profile, 400)
         return gauge
@@ -147,13 +147,51 @@ def workflow(base, name, parcels):
         request(prefix+'2', 404)
         request(prefix+'7', 400)
         return {'projection': '768×64', 'missing_status': 404}
+    if name == 'gauge-inspection':
+        card = request('/lightbench/cinder-a/reference?profile=bench')
+        assert card['usable'] and card['profile'] == 'bench'
+        assert [patch['frame'] for patch in card['patches']] == [0, 0]
+        assert card['patches'][0]['rows'] == {'x0': 0, 'x1': 36}
+        assert card['lanes'][1] == {'x0': 92, 'x1': 108}
+        sheet = request('/lightbench/cinder-a/reference-sheet?profile=bench&frame=0')
+        assert sheet[:8] == b'\x89PNG\r\n\x1a\n'
+        width, height = struct.unpack('>II', sheet[16:24])
+        assert height == 2000 and width == 2 * 96 + (92 - 88)
+        request('/lightbench/cinder-a/reference-sheet?profile=bench&frame=2', 404)
+        request('/lightbench/cinder-a/reference?profile=nope', 400)
+        inspect_path = '/lightbench/cinder-a/inspect?start=1&end=4&profile=bench&probe_frame=1&probe_row=400'
+        dust = inspect_path + '&exclusion_frame=0&exclusion_start=18&exclusion_end=26&exclusion_lanes=right'
+        inspected = request(dust)
+        details = inspected['inspection']
+        assert [lane['status'] for lane in details['lanes']] == ['supported', 'supported']
+        left, right = (lane['entries'][0] for lane in details['lanes'])
+        assert left['excluded_cells'] == 0 and left['adjusted_mean'] == left['mean']
+        assert right['excluded_cells'] == 8 * 16
+        assert right['adjusted_mean'] < right['mean']
+        assert right['mean'] == inspected['current']['lanes'][1]['dark']
+        assert inspected['avoided']['lanes'][1]['dark'] == right['adjusted_mean']
+        assert inspected['probe_audition']['compared_frames'] > 0
+        assert min(inspected['probe_audition']['changed_samples']) >= 0
+        both = inspect_path + '&exclusion_frame=0&exclusion_start=0&exclusion_end=36&exclusion_lanes=left,right'
+        exhausted = request(both)
+        assert all(lane['status'] == 'empty_reference' for lane in exhausted['inspection']['lanes'])
+        request(both.replace('/inspect?', '/inspect-audition?'), 422)
+        audition = request(dust.replace('/inspect?', '/inspect-audition?'))
+        with wave.open(io.BytesIO(audition)) as audio:
+            assert (audio.getnchannels(), audio.getsampwidth(), audio.getframerate(), audio.getnframes()) == (2, 2, 48000, 6000)
+        request(inspect_path + '&exclusion_frame=0&exclusion_start=10&exclusion_end=9&exclusion_lanes=right', 400)
+        return {
+            'dust_cells': right['excluded_cells'],
+            'dark_endpoint_shift': right['mean'] - right['adjusted_mean'],
+            'empty_lanes': len(exhausted['inspection']['lanes']),
+        }
     raise ValueError(name)
 
 
 def main():
     names = (
         'intake calibration register coverage trace audition compare overlay release verify '
-        'workbench window-inspection strip-projection'
+        'workbench window-inspection strip-projection gauge-inspection'
     ).split()
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('workflow', choices=['all', *names])

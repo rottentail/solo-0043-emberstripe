@@ -92,6 +92,11 @@ func generate(dir, name string, lead, rows, fps, gap int) error {
 							intensity = 64000
 						}
 					}
+					// A reproducible dust mark on the right lane of the frame-0
+					// reference page: bright cells bias the dark endpoint up.
+					if frame == 0 && y >= 18 && y < 26 && lane == 1 {
+						intensity = 26000
+					}
 				}
 				img.Set(x, y, color.Gray16{Y: intensity})
 			}
