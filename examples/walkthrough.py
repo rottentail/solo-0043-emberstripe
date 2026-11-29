@@ -147,13 +147,70 @@ def workflow(base, name, parcels):
         request(prefix+'2', 404)
         request(prefix+'7', 400)
         return {'projection': '768×64', 'missing_status': 404}
+    if name == 'window-preview':
+        preview = '/lightbench/cinder-a/preview?'
+        window_path = '/lightbench/cinder-a/window?start=1&end=5&profile=bench'
+        applied = request(window_path)
+        # Extending the applied window by one frame surfaces the preview diff
+        # without any PCM extraction: preview and window share coverage runs.
+        data = request(preview+'start=1&end=5&profile=bench&base_start=1&base_end=4')
+        assert data['candidate'] == {'start': 1, 'end': 5} and data['base'] == {'start': 1, 'end': 4}
+        assert data['source_sha256'] == applied['source_sha256']
+        assert data['coverage'] == applied['coverage'] == get('coverage?start=1&end=5')
+        assert data['diff']['lost_readable_rows'] == 0 and data['diff']['added_readable_rows'] == 2000
+        assert data['diff']['removed_segments'] == []
+        added = data['diff']['added_segments']
+        assert added == [{'start_frame': 4, 'end_frame': 5, 'picture_gap': False,
+                          'sound_status': 'readable', 'readable_rows': 2000}]
+        assert [frame['frame'] for frame in data['frames']] == [1, 2, 3, 4]
+        assert [frame['depth'] for frame in data['frames']] == [16, 0, 16, 8]
+        # Reaching into the gap frame: the newly included frame has no picture
+        # page but still contributes offset audible rows (sound without picture).
+        gap = request(preview+'start=2&end=5&profile=bench&base_start=3&base_end=5')
+        gap_segments = gap['diff']['added_segments']
+        sound_without_picture = next(item for item in gap_segments if item['start_frame'] == 2)
+        assert sound_without_picture['picture_gap'] and sound_without_picture['readable_rows'] == 230
+        assert sound_without_picture['sound_status'] == 'mixed'
+        assert gap['diff']['added_readable_rows'] == 230
+        # Shrinking the window prices removed rows from the base window's own
+        # coverage, keeping the fully readable and partially missing frames apart.
+        shrink = request(preview+'start=3&end=4&profile=bench&base_start=1&base_end=4')
+        assert shrink['diff']['added_segments'] == []
+        assert shrink['diff']['lost_readable_rows'] == 2000
+        removed = shrink['diff']['removed_segments']
+        assert [(item['start_frame'], item['end_frame'], item['picture_gap'], item['readable_rows'])
+                for item in removed] == [(1, 2, False, 1770), (2, 3, True, 230)]
+        # Same window on both sides means no change at all.
+        same = request(preview+'start=1&end=4&profile=bench&base_start=1&base_end=4')
+        assert same['diff'] == {'added_readable_rows': 0, 'lost_readable_rows': 0,
+                                'added_segments': [], 'removed_segments': []}
+        assert same['coverage'] == get('coverage?start=1&end=4')
+        # A window reaching the reel tail mixes readable rows with outside rows:
+        # cinder-a's positive lead pushes the final 230 source rows past the end.
+        tail = request(preview+'start=5&end=7&profile=bench&base_start=5&base_end=6')
+        tail_segment = tail['diff']['added_segments'][0]
+        assert tail_segment['start_frame'] == 6 and tail_segment['sound_status'] == 'mixed'
+        assert tail_segment['readable_rows'] == 2000 - 230
+        assert any(run['status'] == 'outside_capture' for run in tail['coverage'])
+        # Validation mirrors the applied window endpoint and never renders PCM.
+        request(preview+'start=0&end=8&profile=bench', 400)
+        request(preview+'start=1&end=4&profile=absent', 422)
+        request(preview+'start=1&end=4&profile=bench&base_start=4&base_end=4', 400)
+        # Applied window payload now carries the same snapshot digest.
+        assert 'source_sha256' in applied
+        return {
+            'added_rows': data['diff']['added_readable_rows'],
+            'sound_without_picture_rows': sound_without_picture['readable_rows'],
+            'lost_rows': shrink['diff']['lost_readable_rows'],
+            'tail_mixed_rows': tail_segment['readable_rows'],
+        }
     raise ValueError(name)
 
 
 def main():
     names = (
         'intake calibration register coverage trace audition compare overlay release verify '
-        'workbench window-inspection strip-projection'
+        'workbench window-inspection strip-projection window-preview'
     ).split()
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('workflow', choices=['all', *names])

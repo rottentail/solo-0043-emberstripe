@@ -14,4 +14,36 @@
   {{end}}
 </section>
 {{if .Active}}<p id="window-status" class="window-status" role="status">区间包含起始画格，截止画格不包含在内。</p>{{end}}
+{{if .Active}}
+<section class="preview-bench" aria-labelledby="preview-title">
+  <div class="section-head">
+    <h2 id="preview-title">试听窗拖动预览</h2>
+    <span id="preview-revision" class="section-note">等待载入已应用窗口</span>
+  </div>
+  <div id="ruler" class="ruler" tabindex="0" role="slider" aria-label="试听窗" aria-valuemin="0" aria-valuemax="{{.Reel.Frames}}" aria-valuenow="0" hidden>
+    <div class="ruler-track" id="ruler-track"></div>
+    <div class="ruler-candidate" id="ruler-candidate">
+      <span class="ruler-grip ruler-grip-start" data-grip="start" title="拖动起点"></span>
+      <span class="ruler-grip ruler-grip-end" data-grip="end" title="拖动终点"></span>
+      <span class="ruler-grip ruler-grip-move" data-grip="move" title="整体拖动"></span>
+    </div>
+  </div>
+  <ul class="ruler-legend" aria-hidden="true">
+    <li class="legend-applied">已应用窗</li>
+    <li class="legend-added">新增行</li>
+    <li class="legend-removed">将丢行</li>
+    <li class="legend-gap">画面缺页</li>
+  </ul>
+  <div id="preview-panel" class="preview-panel" aria-live="polite">
+    <p id="preview-summary" class="preview-summary">拖动标尺两端先查看差异，再应用。</p>
+    <ul id="preview-segments" class="preview-segments"></ul>
+    <div class="preview-actions">
+      <button type="button" id="preview-apply" disabled>应用此次改动</button>
+      <button type="button" id="preview-retry" class="secondary" hidden>重试预览</button>
+      <button type="button" id="preview-reset" class="secondary" hidden>回到原试听窗</button>
+    </div>
+    <p id="preview-status" class="preview-status" role="status"></p>
+  </div>
+</section>
+{{end}}
 {{end}}
