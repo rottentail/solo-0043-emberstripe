@@ -1,3 +1,4 @@
+import { bench } from './bench.js';
 import { windowController } from './session.js';
 import { film } from './film.js';
 import { scope } from './scope.js';
@@ -7,22 +8,23 @@ import { comparison } from './comparison.js';
 import { handoff } from './handoff.js';
 
 const root = document.querySelector('main[data-reel]');
-const rail = film(root, select);
-const waveform = scope(root, select);
-const inspector = probe(root, select);
+
+// Displays render the applied window. They report targets through the bench,
+// which is the only path from a probe source to the shared position. A new
+// input device joins by reporting into workspace.place with the same target.
+const place = (frame, row) => workspace.place(frame, row);
+
+const rail = film(root, place);
+const waveform = scope(root, place);
+const inspector = probe(root, place);
 const audio = audition(root, waveform.playback);
 const compare = comparison(root);
 const parcel = handoff(root);
 
-function select(frame, row) {
-  rail.select(frame, row);
-  waveform.select(frame, row);
-  audio.select(frame, row);
-  inspector.select(frame, row);
-}
+const workspace = bench(
+  [rail, waveform, audio, inspector],
+  [compare, parcel],
+);
 
-const session = windowController(root, (data) => {
-  for (const panel of [rail, waveform, inspector, audio, compare, parcel]) panel.setWindow(data);
-  select(data.window.start, 0);
-});
+const session = windowController(root, workspace.apply);
 session.start();

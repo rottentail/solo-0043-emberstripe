@@ -1,0 +1,1111 @@
+{
+  "scenario": "baseline",
+  "mode": "legacy",
+  "runs": [
+    {
+      "reel": "cinder-a",
+      "scenario": "baseline",
+      "record": [
+        {
+          "label": "cinder-a initial",
+          "window": "当前窗口 1–3 格 · 标定 bench",
+          "probeBadge": "可读",
+          "probe": "2000 行 · 41.67 毫秒 | 1 格 230 行 | 30,500 / 44,950 | 0 / 24575 | 否 / 否",
+          "probeFrame": 1,
+          "probeRow": 0,
+          "summary": "第 1 格 · 1,770 行声槽可读",
+          "strip": "正在读取扫描页…",
+          "picture": "/lightbench/cinder-a/strip?frame=1",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "6,000 个采样位置 · 125 毫秒",
+          "coverage": [
+            "可读 · 1 格 0 行起 · 1770 行",
+            "声槽缺页 · 1 格 1770 行起 · 2000 行",
+            "可读 · 2 格 1770 行起 · 2230 行"
+          ],
+          "auditionButtonDisabled": false,
+          "auditionStatus": "",
+          "auditionHidden": true,
+          "handoff": "将冻结 1–3 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": true,
+          "downloadHref": "",
+          "parcelStatus": "",
+          "compare": "",
+          "rail": [
+            {
+              "text": "第 01 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "true"
+            },
+            {
+              "text": "第 02 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "false"
+            },
+            {
+              "text": "第 03 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ]
+        },
+        {
+          "label": "cinder-a rail frame 2",
+          "window": "当前窗口 1–3 格 · 标定 bench",
+          "probeBadge": "声槽缺页",
+          "probe": "4000 行 · 83.33 毫秒 | 2 格 230 行 | — | 0 / 0（补零） | —",
+          "probeFrame": 2,
+          "probeRow": 0,
+          "summary": "第 2 格 · 230 行声槽可读",
+          "strip": "此画格没有画面扫描页",
+          "picture": "",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "6,000 个采样位置 · 125 毫秒",
+          "coverage": [
+            "可读 · 1 格 0 行起 · 1770 行",
+            "声槽缺页 · 1 格 1770 行起 · 2000 行",
+            "可读 · 2 格 1770 行起 · 2230 行"
+          ],
+          "auditionButtonDisabled": false,
+          "auditionStatus": "",
+          "auditionHidden": true,
+          "handoff": "将冻结 1–3 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": true,
+          "downloadHref": "",
+          "parcelStatus": "",
+          "compare": "",
+          "rail": [
+            {
+              "text": "第 01 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            },
+            {
+              "text": "第 02 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "true"
+            },
+            {
+              "text": "第 03 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ]
+        },
+        {
+          "label": "cinder-a coverage 1",
+          "window": "当前窗口 1–3 格 · 标定 bench",
+          "probeBadge": "声槽缺页",
+          "probe": "3770 行 · 78.54 毫秒 | 2 格 0 行 | — | 0 / 0（补零） | —",
+          "probeFrame": 1,
+          "probeRow": 1770,
+          "summary": "第 1 格 · 1,770 行声槽可读",
+          "strip": "正在读取扫描页…",
+          "picture": "/lightbench/cinder-a/strip?frame=1",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "6,000 个采样位置 · 125 毫秒",
+          "coverage": [
+            "可读 · 1 格 0 行起 · 1770 行",
+            "声槽缺页 · 1 格 1770 行起 · 2000 行",
+            "可读 · 2 格 1770 行起 · 2230 行"
+          ],
+          "auditionButtonDisabled": false,
+          "auditionStatus": "",
+          "auditionHidden": true,
+          "handoff": "将冻结 1–3 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": true,
+          "downloadHref": "",
+          "parcelStatus": "",
+          "compare": "",
+          "rail": [
+            {
+              "text": "第 01 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "true"
+            },
+            {
+              "text": "第 02 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "false"
+            },
+            {
+              "text": "第 03 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ]
+        },
+        {
+          "label": "cinder-a strip 0.9",
+          "window": "当前窗口 1–3 格 · 标定 bench",
+          "probeBadge": "未能完成请求，请检查输入后重试。",
+          "probe": "— | — | — | — | —",
+          "probeFrame": 1,
+          "probeRow": 1800,
+          "summary": "第 1 格 · 1,770 行声槽可读",
+          "strip": "正在读取扫描页…",
+          "picture": "/lightbench/cinder-a/strip?frame=1",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "6,000 个采样位置 · 125 毫秒",
+          "coverage": [
+            "可读 · 1 格 0 行起 · 1770 行",
+            "声槽缺页 · 1 格 1770 行起 · 2000 行",
+            "可读 · 2 格 1770 行起 · 2230 行"
+          ],
+          "auditionButtonDisabled": false,
+          "auditionStatus": "",
+          "auditionHidden": true,
+          "handoff": "将冻结 1–3 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": true,
+          "downloadHref": "",
+          "parcelStatus": "",
+          "compare": "",
+          "rail": [
+            {
+              "text": "第 01 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "true"
+            },
+            {
+              "text": "第 02 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "false"
+            },
+            {
+              "text": "第 03 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ]
+        },
+        {
+          "label": "cinder-a probe field 1/1769",
+          "window": "当前窗口 1–3 格 · 标定 bench",
+          "probeBadge": "可读",
+          "probe": "3769 行 · 78.52 毫秒 | 1 格 1999 行 | 45,812.5 / 16,075 | 20479 / -20479 | 否 / 否",
+          "probeFrame": 1,
+          "probeRow": 1769,
+          "summary": "第 1 格 · 1,770 行声槽可读",
+          "strip": "正在读取扫描页…",
+          "picture": "/lightbench/cinder-a/strip?frame=1",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "6,000 个采样位置 · 125 毫秒",
+          "coverage": [
+            "可读 · 1 格 0 行起 · 1770 行",
+            "声槽缺页 · 1 格 1770 行起 · 2000 行",
+            "可读 · 2 格 1770 行起 · 2230 行"
+          ],
+          "auditionButtonDisabled": false,
+          "auditionStatus": "",
+          "auditionHidden": true,
+          "handoff": "将冻结 1–3 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": true,
+          "downloadHref": "",
+          "parcelStatus": "",
+          "compare": "",
+          "rail": [
+            {
+              "text": "第 01 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "true"
+            },
+            {
+              "text": "第 02 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "false"
+            },
+            {
+              "text": "第 03 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ]
+        },
+        {
+          "label": "cinder-a wave 0.6",
+          "window": "当前窗口 1–3 格 · 标定 bench",
+          "probeBadge": "声槽缺页",
+          "probe": "5600 行 · 116.67 毫秒 | 2 格 1830 行 | — | 0 / 0（补零） | —",
+          "probeFrame": 2,
+          "probeRow": 1600,
+          "summary": "第 2 格 · 230 行声槽可读",
+          "strip": "此画格没有画面扫描页",
+          "picture": "",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "6,000 个采样位置 · 125 毫秒",
+          "coverage": [
+            "可读 · 1 格 0 行起 · 1770 行",
+            "声槽缺页 · 1 格 1770 行起 · 2000 行",
+            "可读 · 2 格 1770 行起 · 2230 行"
+          ],
+          "auditionButtonDisabled": false,
+          "auditionStatus": "",
+          "auditionHidden": true,
+          "handoff": "将冻结 1–3 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": true,
+          "downloadHref": "",
+          "parcelStatus": "",
+          "compare": "",
+          "rail": [
+            {
+              "text": "第 01 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            },
+            {
+              "text": "第 02 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "true"
+            },
+            {
+              "text": "第 03 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ]
+        },
+        {
+          "label": "cinder-a audition loaded",
+          "window": "当前窗口 1–3 格 · 标定 bench",
+          "probeBadge": "声槽缺页",
+          "probe": "5600 行 · 116.67 毫秒 | 2 格 1830 行 | — | 0 / 0（补零） | —",
+          "probeFrame": 2,
+          "probeRow": 1600,
+          "summary": "第 2 格 · 230 行声槽可读",
+          "strip": "此画格没有画面扫描页",
+          "picture": "",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "6,000 个采样位置 · 125 毫秒",
+          "coverage": [
+            "可读 · 1 格 0 行起 · 1770 行",
+            "声槽缺页 · 1 格 1770 行起 · 2000 行",
+            "可读 · 2 格 1770 行起 · 2230 行"
+          ],
+          "auditionButtonDisabled": true,
+          "auditionStatus": "可播放或拖动定位",
+          "auditionHidden": false,
+          "handoff": "将冻结 1–3 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": true,
+          "downloadHref": "",
+          "parcelStatus": "",
+          "compare": "",
+          "rail": [
+            {
+              "text": "第 01 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            },
+            {
+              "text": "第 02 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "true"
+            },
+            {
+              "text": "第 03 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ],
+          "mediaSrc": "/captures/cinder-a/audition?start=1&end=4&profile=bench",
+          "currentTime": 0.075
+        },
+        {
+          "label": "cinder-a audition timeupdate",
+          "window": "当前窗口 1–3 格 · 标定 bench",
+          "probeBadge": "声槽缺页",
+          "probe": "5600 行 · 116.67 毫秒 | 2 格 1830 行 | — | 0 / 0（补零） | —",
+          "probeFrame": 2,
+          "probeRow": 1600,
+          "summary": "第 2 格 · 230 行声槽可读",
+          "strip": "此画格没有画面扫描页",
+          "picture": "",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "6,000 个采样位置 · 125 毫秒",
+          "coverage": [
+            "可读 · 1 格 0 行起 · 1770 行",
+            "声槽缺页 · 1 格 1770 行起 · 2000 行",
+            "可读 · 2 格 1770 行起 · 2230 行"
+          ],
+          "auditionButtonDisabled": true,
+          "auditionStatus": "可播放或拖动定位",
+          "auditionHidden": false,
+          "handoff": "将冻结 1–3 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": true,
+          "downloadHref": "",
+          "parcelStatus": "",
+          "compare": "",
+          "rail": [
+            {
+              "text": "第 01 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            },
+            {
+              "text": "第 02 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "true"
+            },
+            {
+              "text": "第 03 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ],
+          "currentTime": 0.25
+        },
+        {
+          "label": "cinder-a compare",
+          "window": "当前窗口 1–3 格 · 标定 bench",
+          "probeBadge": "声槽缺页",
+          "probe": "5600 行 · 116.67 毫秒 | 2 格 1830 行 | — | 0 / 0（补零） | —",
+          "probeFrame": 2,
+          "probeRow": 1600,
+          "summary": "第 2 格 · 230 行声槽可读",
+          "strip": "此画格没有画面扫描页",
+          "picture": "",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "6,000 个采样位置 · 125 毫秒",
+          "coverage": [
+            "可读 · 1 格 0 行起 · 1770 行",
+            "声槽缺页 · 1 格 1770 行起 · 2000 行",
+            "可读 · 2 格 1770 行起 · 2230 行"
+          ],
+          "auditionButtonDisabled": true,
+          "auditionStatus": "可播放或拖动定位",
+          "auditionHidden": false,
+          "handoff": "将冻结 1–3 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": true,
+          "downloadHref": "",
+          "parcelStatus": "",
+          "compare": "正在对照两个标定…",
+          "rail": [
+            {
+              "text": "第 01 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            },
+            {
+              "text": "第 02 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "true"
+            },
+            {
+              "text": "第 03 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ]
+        },
+        {
+          "label": "cinder-a release",
+          "window": "当前窗口 1–3 格 · 标定 bench",
+          "probeBadge": "声槽缺页",
+          "probe": "5600 行 · 116.67 毫秒 | 2 格 1830 行 | — | 0 / 0（补零） | —",
+          "probeFrame": 2,
+          "probeRow": 1600,
+          "summary": "第 2 格 · 230 行声槽可读",
+          "strip": "此画格没有画面扫描页",
+          "picture": "",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "6,000 个采样位置 · 125 毫秒",
+          "coverage": [
+            "可读 · 1 格 0 行起 · 1770 行",
+            "声槽缺页 · 1 格 1770 行起 · 2000 行",
+            "可读 · 2 格 1770 行起 · 2230 行"
+          ],
+          "auditionButtonDisabled": true,
+          "auditionStatus": "可播放或拖动定位",
+          "auditionHidden": false,
+          "handoff": "将冻结 1–3 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": false,
+          "downloadHref": "",
+          "parcelStatus": "已冻结 1–3 格 · bench · 36d77e5862925b0dd7d3bf11ab5e9a6828bdafda9cb55be09168b48abae18b88",
+          "compare": "正在对照两个标定…",
+          "rail": [
+            {
+              "text": "第 01 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            },
+            {
+              "text": "第 02 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "true"
+            },
+            {
+              "text": "第 03 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ]
+        }
+      ],
+      "selected": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          1770
+        ],
+        [
+          1,
+          1800
+        ],
+        [
+          1,
+          1769
+        ],
+        [
+          2,
+          1600
+        ]
+      ],
+      "errors": []
+    },
+    {
+      "reel": "vireo-b",
+      "scenario": "baseline",
+      "record": [
+        {
+          "label": "vireo-b initial",
+          "window": "当前窗口 2–4 格 · 标定 bench",
+          "probeBadge": "可读",
+          "probe": "3840 行 · 80 毫秒 | 1 格 1785 行 | 18,250 / 21,325 | -16384 / -12288 | 否 / 否",
+          "probeFrame": 2,
+          "probeRow": 0,
+          "summary": "第 2 格 · 1,920 行声槽可读",
+          "strip": "正在读取扫描页…",
+          "picture": "/lightbench/vireo-b/strip?frame=2",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "5,760 个采样位置 · 120 毫秒",
+          "coverage": [
+            "可读 · 2 格 0 行起 · 2055 行",
+            "声槽缺页 · 3 格 135 行起 · 1920 行",
+            "可读 · 4 格 135 行起 · 1785 行"
+          ],
+          "auditionButtonDisabled": false,
+          "auditionStatus": "",
+          "auditionHidden": true,
+          "handoff": "将冻结 2–4 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": true,
+          "downloadHref": "",
+          "parcelStatus": "",
+          "compare": "",
+          "rail": [
+            {
+              "text": "第 02 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "true"
+            },
+            {
+              "text": "第 03 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "false"
+            },
+            {
+              "text": "第 04 格",
+              "note": "8 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ]
+        },
+        {
+          "label": "vireo-b rail frame 3",
+          "window": "当前窗口 2–4 格 · 标定 bench",
+          "probeBadge": "可读",
+          "probe": "5760 行 · 120 毫秒 | 2 格 1785 行 | 12,125 / 21,325 | -24575 / -12288 | 否 / 否",
+          "probeFrame": 3,
+          "probeRow": 0,
+          "summary": "第 3 格 · 135 行声槽可读",
+          "strip": "此画格没有画面扫描页",
+          "picture": "",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "5,760 个采样位置 · 120 毫秒",
+          "coverage": [
+            "可读 · 2 格 0 行起 · 2055 行",
+            "声槽缺页 · 3 格 135 行起 · 1920 行",
+            "可读 · 4 格 135 行起 · 1785 行"
+          ],
+          "auditionButtonDisabled": false,
+          "auditionStatus": "",
+          "auditionHidden": true,
+          "handoff": "将冻结 2–4 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": true,
+          "downloadHref": "",
+          "parcelStatus": "",
+          "compare": "",
+          "rail": [
+            {
+              "text": "第 02 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            },
+            {
+              "text": "第 03 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "true"
+            },
+            {
+              "text": "第 04 格",
+              "note": "8 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ]
+        },
+        {
+          "label": "vireo-b coverage 1",
+          "window": "当前窗口 2–4 格 · 标定 bench",
+          "probeBadge": "声槽缺页",
+          "probe": "5895 行 · 122.81 毫秒 | 3 格 0 行 | — | 0 / 0（补零） | —",
+          "probeFrame": 3,
+          "probeRow": 135,
+          "summary": "第 3 格 · 135 行声槽可读",
+          "strip": "此画格没有画面扫描页",
+          "picture": "",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "5,760 个采样位置 · 120 毫秒",
+          "coverage": [
+            "可读 · 2 格 0 行起 · 2055 行",
+            "声槽缺页 · 3 格 135 行起 · 1920 行",
+            "可读 · 4 格 135 行起 · 1785 行"
+          ],
+          "auditionButtonDisabled": false,
+          "auditionStatus": "",
+          "auditionHidden": true,
+          "handoff": "将冻结 2–4 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": true,
+          "downloadHref": "",
+          "parcelStatus": "",
+          "compare": "",
+          "rail": [
+            {
+              "text": "第 02 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            },
+            {
+              "text": "第 03 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "true"
+            },
+            {
+              "text": "第 04 格",
+              "note": "8 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ]
+        },
+        {
+          "label": "vireo-b strip 0.9",
+          "window": "当前窗口 2–4 格 · 标定 bench",
+          "probeBadge": "声槽缺页",
+          "probe": "7488 行 · 156 毫秒 | 3 格 1593 行 | — | 0 / 0（补零） | —",
+          "probeFrame": 3,
+          "probeRow": 1728,
+          "summary": "第 3 格 · 135 行声槽可读",
+          "strip": "此画格没有画面扫描页",
+          "picture": "",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "5,760 个采样位置 · 120 毫秒",
+          "coverage": [
+            "可读 · 2 格 0 行起 · 2055 行",
+            "声槽缺页 · 3 格 135 行起 · 1920 行",
+            "可读 · 4 格 135 行起 · 1785 行"
+          ],
+          "auditionButtonDisabled": false,
+          "auditionStatus": "",
+          "auditionHidden": true,
+          "handoff": "将冻结 2–4 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": true,
+          "downloadHref": "",
+          "parcelStatus": "",
+          "compare": "",
+          "rail": [
+            {
+              "text": "第 02 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            },
+            {
+              "text": "第 03 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "true"
+            },
+            {
+              "text": "第 04 格",
+              "note": "8 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ]
+        },
+        {
+          "label": "vireo-b probe field 3/0",
+          "window": "当前窗口 2–4 格 · 标定 bench",
+          "probeBadge": "可读",
+          "probe": "5760 行 · 120 毫秒 | 2 格 1785 行 | 12,125 / 21,325 | -24575 / -12288 | 否 / 否",
+          "probeFrame": 3,
+          "probeRow": 0,
+          "summary": "第 3 格 · 135 行声槽可读",
+          "strip": "此画格没有画面扫描页",
+          "picture": "",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "5,760 个采样位置 · 120 毫秒",
+          "coverage": [
+            "可读 · 2 格 0 行起 · 2055 行",
+            "声槽缺页 · 3 格 135 行起 · 1920 行",
+            "可读 · 4 格 135 行起 · 1785 行"
+          ],
+          "auditionButtonDisabled": false,
+          "auditionStatus": "",
+          "auditionHidden": true,
+          "handoff": "将冻结 2–4 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": true,
+          "downloadHref": "",
+          "parcelStatus": "",
+          "compare": "",
+          "rail": [
+            {
+              "text": "第 02 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            },
+            {
+              "text": "第 03 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "true"
+            },
+            {
+              "text": "第 04 格",
+              "note": "8 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ]
+        },
+        {
+          "label": "vireo-b probe field 4/0",
+          "window": "当前窗口 2–4 格 · 标定 bench",
+          "probeBadge": "声槽缺页",
+          "probe": "7680 行 · 160 毫秒 | 3 格 1785 行 | — | 0 / 0（补零） | —",
+          "probeFrame": 4,
+          "probeRow": 0,
+          "summary": "第 4 格 · 1,785 行声槽可读",
+          "strip": "正在读取扫描页…",
+          "picture": "/lightbench/vireo-b/strip?frame=4",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "5,760 个采样位置 · 120 毫秒",
+          "coverage": [
+            "可读 · 2 格 0 行起 · 2055 行",
+            "声槽缺页 · 3 格 135 行起 · 1920 行",
+            "可读 · 4 格 135 行起 · 1785 行"
+          ],
+          "auditionButtonDisabled": false,
+          "auditionStatus": "",
+          "auditionHidden": true,
+          "handoff": "将冻结 2–4 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": true,
+          "downloadHref": "",
+          "parcelStatus": "",
+          "compare": "",
+          "rail": [
+            {
+              "text": "第 02 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            },
+            {
+              "text": "第 03 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "false"
+            },
+            {
+              "text": "第 04 格",
+              "note": "8 位灰阶",
+              "gap": false,
+              "pressed": "true"
+            }
+          ]
+        },
+        {
+          "label": "vireo-b wave 0.6",
+          "window": "当前窗口 2–4 格 · 标定 bench",
+          "probeBadge": "声槽缺页",
+          "probe": "7296 行 · 152 毫秒 | 3 格 1401 行 | — | 0 / 0（补零） | —",
+          "probeFrame": 3,
+          "probeRow": 1536,
+          "summary": "第 3 格 · 135 行声槽可读",
+          "strip": "此画格没有画面扫描页",
+          "picture": "",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "5,760 个采样位置 · 120 毫秒",
+          "coverage": [
+            "可读 · 2 格 0 行起 · 2055 行",
+            "声槽缺页 · 3 格 135 行起 · 1920 行",
+            "可读 · 4 格 135 行起 · 1785 行"
+          ],
+          "auditionButtonDisabled": false,
+          "auditionStatus": "",
+          "auditionHidden": true,
+          "handoff": "将冻结 2–4 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": true,
+          "downloadHref": "",
+          "parcelStatus": "",
+          "compare": "",
+          "rail": [
+            {
+              "text": "第 02 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            },
+            {
+              "text": "第 03 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "true"
+            },
+            {
+              "text": "第 04 格",
+              "note": "8 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ]
+        },
+        {
+          "label": "vireo-b audition loaded",
+          "window": "当前窗口 2–4 格 · 标定 bench",
+          "probeBadge": "声槽缺页",
+          "probe": "7296 行 · 152 毫秒 | 3 格 1401 行 | — | 0 / 0（补零） | —",
+          "probeFrame": 3,
+          "probeRow": 1536,
+          "summary": "第 3 格 · 135 行声槽可读",
+          "strip": "此画格没有画面扫描页",
+          "picture": "",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "5,760 个采样位置 · 120 毫秒",
+          "coverage": [
+            "可读 · 2 格 0 行起 · 2055 行",
+            "声槽缺页 · 3 格 135 行起 · 1920 行",
+            "可读 · 4 格 135 行起 · 1785 行"
+          ],
+          "auditionButtonDisabled": true,
+          "auditionStatus": "可播放或拖动定位",
+          "auditionHidden": false,
+          "handoff": "将冻结 2–4 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": true,
+          "downloadHref": "",
+          "parcelStatus": "",
+          "compare": "",
+          "rail": [
+            {
+              "text": "第 02 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            },
+            {
+              "text": "第 03 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "true"
+            },
+            {
+              "text": "第 04 格",
+              "note": "8 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ],
+          "mediaSrc": "/captures/vireo-b/audition?start=2&end=5&profile=bench",
+          "currentTime": 0.072
+        },
+        {
+          "label": "vireo-b audition timeupdate",
+          "window": "当前窗口 2–4 格 · 标定 bench",
+          "probeBadge": "声槽缺页",
+          "probe": "7296 行 · 152 毫秒 | 3 格 1401 行 | — | 0 / 0（补零） | —",
+          "probeFrame": 3,
+          "probeRow": 1536,
+          "summary": "第 3 格 · 135 行声槽可读",
+          "strip": "此画格没有画面扫描页",
+          "picture": "",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "5,760 个采样位置 · 120 毫秒",
+          "coverage": [
+            "可读 · 2 格 0 行起 · 2055 行",
+            "声槽缺页 · 3 格 135 行起 · 1920 行",
+            "可读 · 4 格 135 行起 · 1785 行"
+          ],
+          "auditionButtonDisabled": true,
+          "auditionStatus": "可播放或拖动定位",
+          "auditionHidden": false,
+          "handoff": "将冻结 2–4 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": true,
+          "downloadHref": "",
+          "parcelStatus": "",
+          "compare": "",
+          "rail": [
+            {
+              "text": "第 02 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            },
+            {
+              "text": "第 03 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "true"
+            },
+            {
+              "text": "第 04 格",
+              "note": "8 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ],
+          "currentTime": 0.25
+        },
+        {
+          "label": "vireo-b compare",
+          "window": "当前窗口 2–4 格 · 标定 bench",
+          "probeBadge": "声槽缺页",
+          "probe": "7296 行 · 152 毫秒 | 3 格 1401 行 | — | 0 / 0（补零） | —",
+          "probeFrame": 3,
+          "probeRow": 1536,
+          "summary": "第 3 格 · 135 行声槽可读",
+          "strip": "此画格没有画面扫描页",
+          "picture": "",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "5,760 个采样位置 · 120 毫秒",
+          "coverage": [
+            "可读 · 2 格 0 行起 · 2055 行",
+            "声槽缺页 · 3 格 135 行起 · 1920 行",
+            "可读 · 4 格 135 行起 · 1785 行"
+          ],
+          "auditionButtonDisabled": true,
+          "auditionStatus": "可播放或拖动定位",
+          "auditionHidden": false,
+          "handoff": "将冻结 2–4 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": true,
+          "downloadHref": "",
+          "parcelStatus": "",
+          "compare": "正在对照两个标定…",
+          "rail": [
+            {
+              "text": "第 02 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            },
+            {
+              "text": "第 03 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "true"
+            },
+            {
+              "text": "第 04 格",
+              "note": "8 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ]
+        },
+        {
+          "label": "vireo-b release",
+          "window": "当前窗口 2–4 格 · 标定 bench",
+          "probeBadge": "声槽缺页",
+          "probe": "7296 行 · 152 毫秒 | 3 格 1401 行 | — | 0 / 0（补零） | —",
+          "probeFrame": 3,
+          "probeRow": 1536,
+          "summary": "第 3 格 · 135 行声槽可读",
+          "strip": "此画格没有画面扫描页",
+          "picture": "",
+          "pictureHidden": true,
+          "activeProfile": "bench",
+          "readings": "6,000 / 55,000 | 8,200 / 50,200",
+          "scopeClock": "5,760 个采样位置 · 120 毫秒",
+          "coverage": [
+            "可读 · 2 格 0 行起 · 2055 行",
+            "声槽缺页 · 3 格 135 行起 · 1920 行",
+            "可读 · 4 格 135 行起 · 1785 行"
+          ],
+          "auditionButtonDisabled": true,
+          "auditionStatus": "可播放或拖动定位",
+          "auditionHidden": false,
+          "handoff": "将冻结 2–4 格 · 标定 bench",
+          "releaseDisabled": false,
+          "verifyHidden": false,
+          "downloadHref": "",
+          "parcelStatus": "已冻结 2–4 格 · bench · 4bdccdcd1665f1d8411ff5f6f6a0bbf253b2fe59fa9ec7db99848b37f65f8e1a",
+          "compare": "正在对照两个标定…",
+          "rail": [
+            {
+              "text": "第 02 格",
+              "note": "16 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            },
+            {
+              "text": "第 03 格",
+              "note": "画面缺页",
+              "gap": true,
+              "pressed": "true"
+            },
+            {
+              "text": "第 04 格",
+              "note": "8 位灰阶",
+              "gap": false,
+              "pressed": "false"
+            }
+          ]
+        }
+      ],
+      "selected": [
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          135
+        ],
+        [
+          3,
+          1728
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          3,
+          1536
+        ]
+      ],
+      "errors": []
+    }
+  ]
+}

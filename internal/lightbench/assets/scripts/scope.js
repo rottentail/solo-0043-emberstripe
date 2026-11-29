@@ -1,30 +1,33 @@
 import { compactNumber, position, statusName } from './client.js';
+import { absoluteAtFraction, absoluteRow, targetAt, windowSpan } from './coordinates.js';
 import { context, fraction, vertical } from './canvas.js';
 
 const fills = { readable: '#29392f', missing_sheet: '#58352e', outside_capture: '#484741' };
 
+// The scope display owns the waveform, coverage list and playhead. It reports
+// a target (frame, row) to the bench and draws whatever cursor it is given.
 export function scope(root, onPosition) {
   const canvas = root.querySelector('#waveform');
   const clock = root.querySelector('#scope-clock');
   const list = root.querySelector('#coverage-list');
   let data, cursor, playhead;
-  const first = () => data.window.start * data.rows_per_frame;
-  const length = () => (data.window.end - data.window.start) * data.rows_per_frame;
 
   function locate(absolute) {
-    onPosition(Math.floor(absolute / data.rows_per_frame), absolute % data.rows_per_frame);
+    const target = targetAt(data, absolute);
+    onPosition(target.frame, target.row);
   }
 
   function draw() {
     const { paint, width, height } = context(canvas);
     if (!data || !width || !height) return;
-    const x = (absolute) => (absolute - first()) * width / length();
+    const { first, length, rows } = windowSpan(data);
+    const x = (absolute) => (absolute - first) * width / length;
     for (const run of data.coverage) {
       paint.fillStyle = fills[run.status];
       paint.fillRect(x(run.picture_row_start), 0, x(run.picture_row_end) - x(run.picture_row_start), height);
     }
     for (let frame = data.window.start + 1; frame < data.window.end; frame++) {
-      vertical(paint, x(frame * data.rows_per_frame), height, '#858477', true);
+      vertical(paint, x(frame * rows), height, '#858477', true);
     }
     for (let channel = 0; channel < 2; channel++) {
       const middle = (channel * .5 + .25) * height;
@@ -53,7 +56,7 @@ export function scope(root, onPosition) {
   }
 
   canvas.addEventListener('click', (event) => {
-    if (data) locate(first() + Math.min(length() - 1, Math.floor(fraction(event, canvas) * length())));
+    if (data) locate(absoluteAtFraction(data, fraction(event, canvas)));
   });
   new ResizeObserver(draw).observe(canvas);
 
@@ -61,7 +64,8 @@ export function scope(root, onPosition) {
     setWindow(windowData) {
       data = windowData;
       cursor = playhead = undefined;
-      clock.textContent = `${compactNumber(length())} 个采样位置 · ${compactNumber(length() * 1000 / data.rate)} 毫秒`;
+      const { length } = windowSpan(data);
+      clock.textContent = `${compactNumber(length)} 个采样位置 · ${compactNumber(length * 1000 / data.rate)} 毫秒`;
       const runs = data.coverage.map((run) => {
         const button = document.createElement('button');
         button.type = 'button';
@@ -72,7 +76,7 @@ export function scope(root, onPosition) {
       list.replaceChildren(...runs);
       draw();
     },
-    select(frame, row) { cursor = frame * data.rows_per_frame + row; draw(); },
+    select(frame, row) { cursor = absoluteRow(data, frame, row); draw(); },
     playback(absolute) { playhead = absolute; draw(); },
   };
 }

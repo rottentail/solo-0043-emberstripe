@@ -1,5 +1,9 @@
+import { absoluteAtTime, sampleOffset } from './coordinates.js';
 import { captureURL } from './client.js';
 
+// The audition display owns playback of the applied window. Its transport is
+// expressed on the same picture clock as every other display: a target maps to
+// a PCM sample offset, and playback time maps back to an absolute row.
 export function audition(root, onTime) {
   const button = root.querySelector('#audition-button');
   const media = root.querySelector('#audition-media');
@@ -26,7 +30,7 @@ export function audition(root, onTime) {
   });
   media.addEventListener('timeupdate', () => {
     if (media.hidden || !data) return;
-    onTime(data.window.start * data.rows_per_frame + Math.round(media.currentTime * data.rate));
+    onTime(absoluteAtTime(data, media.currentTime));
   });
 
   return {
@@ -40,7 +44,7 @@ export function audition(root, onTime) {
       message.textContent = '';
     },
     select(frame, row) {
-      selected = (frame - data.window.start) * data.rows_per_frame + row;
+      selected = sampleOffset(data, frame, row);
       if (!media.hidden && media.readyState >= 1) media.currentTime = selected / data.rate;
     },
   };

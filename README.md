@@ -50,3 +50,16 @@ python3 examples/walkthrough.py release
 ```
 
 独立单元与浏览器回归测试套件延后至后续任务。上面的复走检查使用同一个 Go 服务，通过 HTTP 观察页面、WAV、PNG、JSON、ZIP 和失败状态。
+
+## 浏览器显示与探针来源
+
+工作台的窗口与目标位置语义集中在 `internal/lightbench/assets/scripts/coordinates.js`，所有探针来源通过 `bench.js` 的 `place(frame, row)` 汇入同一个当前位置；各面板仍各自负责图像、波形、探针读数和播放。新增一个发起点时，只需向 `bench.place` 报出窗口内画格号与画格行号，或先用 `coordinates.js` 的换算函数把比例、绝对行或播放时间换成该目标。
+
+显示层有不依赖 Go 服务的无头回归检查，以及重构前的可见行为证据：
+
+```sh
+node tools/bench-display/check-coordinates.mjs
+node tools/bench-display/verify-display.mjs
+```
+
+`verify-display.mjs` 用 `tools/bench-display/evidence/fixtures.json` 重放条带点击、覆盖跳转、输入框、载入试听、标定对照与冻结，并覆盖响应乱序、缺画仍有声音、非法窗口保留上次结果三种情形。证据的产生与再生方法见 `tools/bench-display/evidence/README.md`。

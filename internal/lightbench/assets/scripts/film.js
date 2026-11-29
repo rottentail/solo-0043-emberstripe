@@ -1,6 +1,9 @@
+import { rowAtFraction } from './coordinates.js';
 import { benchURL, compactNumber } from './client.js';
 import { context, fraction, vertical } from './canvas.js';
 
+// The film display owns the scan rail and the projected strip. It reports a
+// target (frame, row) to the bench; it never fetches probe data itself.
 export function film(root, onPosition) {
   const rail = root.querySelector('#film-rail');
   const picture = root.querySelector('#scan-picture');
@@ -19,7 +22,7 @@ export function film(root, onPosition) {
 
   marker.addEventListener('click', (event) => {
     if (selected === undefined) return;
-    onPosition(selected, Math.min(data.rows_per_frame - 1, Math.floor(fraction(event, marker) * data.rows_per_frame)));
+    onPosition(selected, rowAtFraction(data, fraction(event, marker)));
   });
   new ResizeObserver(draw).observe(marker);
 

@@ -1,5 +1,9 @@
+import { absoluteRow } from './coordinates.js';
 import { captureURL, compactNumber, request, statusName } from './client.js';
 
+// The probe display owns the inspector readings and the typed target input.
+// It reports a target (frame, row) to the bench, which decides what to show;
+// it only fetches the sample readout for the target it is selected on.
 export function probe(root, onPosition) {
   const form = root.querySelector('#probe-form');
   const badge = root.querySelector('#probe-badge');
@@ -39,7 +43,7 @@ export function probe(root, onPosition) {
         const result = await request(captureURL(data.reel, 'trace', { frame, row, profile: data.profile.profile }), { signal: controller.signal });
         if (pending !== controller) return;
         badge.textContent = statusName[result.status];
-        const absolute = frame * data.rows_per_frame + row;
+        const absolute = absoluteRow(data, frame, row);
         value('position', `${absolute} 行 · ${compactNumber(absolute * 1000 / data.rate)} 毫秒`);
         value('source', result.source ? `${result.source.frame} 格 ${result.source.row} 行` : '卷界外');
         if (result.status === 'readable') {
