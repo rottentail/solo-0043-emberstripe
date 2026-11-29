@@ -38,7 +38,11 @@ curl "$base/captures/cinder-a/audition?start=1&end=4&profile=soft" -o var/listen
 curl -X POST "$base/captures/cinder-a/release?start=1&end=4&profile=soft"
 ```
 
-发布返回的 `Location` 可下载 ZIP，追加 `/verify` 得到完整性、时钟和覆盖检查结果。包内 `sound.wav` 是交错 16 位立体声，`register.json` 包含画格到包内 PCM 帧的索引，以及以卷内画格行为单位的实际声槽覆盖、标定值和字节摘要。索引里的画面摘要取自登记的扫描页，原图可向扫描工位调取。相同卷、画格窗和标定重复发布会得到同一标识。
+发布返回的 `Location` 可下载 ZIP，追加 `/verify` 得到完整性、时钟和覆盖检查结果。新包内 `sound.flac` 是无损压缩的交错 16 位立体声，`register.json` 包含画格到包内 PCM 帧的索引，以及以卷内画格行为单位的实际声槽覆盖、标定值和字节摘要。索引里的画面摘要取自登记的扫描页，原图可向扫描工位调取。相同卷、画格窗和标定重复发布会得到同一标识。
+
+FLAC 包同时给出两种音频身份，`/verify` 分别核对：`encoding_sha256` 覆盖归档里 `sound.flac` 的确切字节（压缩编码身份），`content_sha256` 覆盖解码后的交错 16 位 PCM（真正音频内容身份）。`media_frames` 逐帧给出编码帧摘要，`content_frames` 逐画格给出解码样本摘要，便于定位流内损坏；FLAC 自身的帧 CRC 和 STREAMINFO MD5 也会校验。浏览器「冻结交接包」后可直接看到这两类身份与帧数。
+
+早期发布的包保持 WAV 原样：`sound.wav`、索引版本 1 与包标识都不变，仍可下载、复核和读取；鉴听入口始终返回 WAV，新旧包可用同一素材对照。`examples/fixtures/legacy-cinder-a-1-4-soft.zip` 是旧版发布的字节存档，复走脚本用它确认旧包仍逐字节可读。
 
 `start` 包含起点、`end` 排除终点，二者都是零基画格号。`frame`、`row` 也是零基。以 `cinder-a` 为例，画格 1 的第 1770 行使用第 2 页的第 0 行声槽。第 2 页未扫描，试听 WAV 在相应位置保留双声道零值。区间有音频零值时，以 `coverage` 区分缺页、越出卷界和可读样本。`overlay` 左侧是该画格的画面灰度条带，右侧两个带分别表示映射到同一画格行的左／右声音。亮橙表示样本位置，亮红表示超出标定范围，暗红底表示该带没有输入材料。
 
@@ -49,4 +53,12 @@ python3 examples/walkthrough.py all
 python3 examples/walkthrough.py release
 ```
 
-独立单元与浏览器回归测试套件延后至后续任务。上面的复走检查使用同一个 Go 服务，通过 HTTP 观察页面、WAV、PNG、JSON、ZIP 和失败状态。
+独立单元与浏览器回归测试套件延后至后续任务。上面的复走检查使用同一个 Go 服务，通过 HTTP 观察页面、WAV、PNG、JSON、ZIP 和失败状态。`examples/flac_decode.py` 是一个只依赖 Python 标准库的独立 FLAC 解码器，复走脚本用它核对站内编码的 CRC、MD5 与逐帧样本，而不是复用 Go 代码。
+
+新增的复走步骤：
+
+```sh
+python3 examples/walkthrough.py flac-identity   # 编码身份与内容身份分别核对
+python3 examples/walkthrough.py flac-frames     # 中段缺页、可读零样本、非零起点逐帧一致
+python3 examples/walkthrough.py legacy-parcel   # 旧 WAV 包原字节可读
+```

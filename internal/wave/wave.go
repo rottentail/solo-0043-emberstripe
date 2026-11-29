@@ -2,7 +2,9 @@
 package wave
 
 import (
+	"crypto/sha256"
 	"encoding/binary"
+	"encoding/hex"
 	"errors"
 )
 
@@ -46,4 +48,19 @@ func Inspect(b []byte) (Header, error) {
 		return Header{}, errors.New("unexpected PCM format")
 	}
 	return Header{Rate: rate, Frames: (len(b) - headerBytes) / blockBytes, Channels: 2}, nil
+}
+
+// PCM returns the interleaved sample bytes following a verified header.
+func PCM(data []byte) []byte { return data[headerBytes:] }
+
+// DigestPCM identifies the true audio content: interleaved little-endian
+// signed 16-bit samples, without any container bytes.
+func DigestPCM(samples []int16) string {
+	hash := sha256.New()
+	var pair [2]byte
+	for _, sample := range samples {
+		binary.LittleEndian.PutUint16(pair[:], uint16(sample))
+		hash.Write(pair[:])
+	}
+	return hex.EncodeToString(hash.Sum(nil))
 }

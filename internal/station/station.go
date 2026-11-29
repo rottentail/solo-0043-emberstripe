@@ -3,7 +3,6 @@ package station
 
 import (
 	"errors"
-	"fmt"
 	"os"
 	"sort"
 
@@ -133,6 +132,9 @@ func Overlay(reel *capture.Reel, profile string, frame int) ([]byte, error) {
 	}
 	return view.Overlay(reel, g, frame)
 }
+
+// Release freezes a window as a FLAC handoff. The audition WAV remains the
+// preview format; the parcel stores the same samples losslessly in less space.
 func (s *Station) Release(reel *capture.Reel, w register.Window, profile string) (parcel.Receipt, error) {
 	g, r, err := RenderWindow(reel, w, profile)
 	if err != nil {
@@ -142,9 +144,5 @@ func (s *Station) Release(reel *capture.Reel, w register.Window, profile string)
 	for frame := w.Start; frame < w.End; frame++ {
 		index.Pictures = append(index.Pictures, parcel.Picture{Frame: frame, Sample: (frame - w.Start) * reel.Rows, Sheet: reel.Sheets[frame].Digest})
 	}
-	receipt, err := s.Store.Publish(index, wave.Encode(register.Rate(reel.Header), r.Samples))
-	if err != nil {
-		return parcel.Receipt{}, fmt.Errorf("publish sound parcel: %w", err)
-	}
-	return receipt, nil
+	return s.Store.PublishFreeze(index, register.Rate(reel.Header), r.Samples)
 }

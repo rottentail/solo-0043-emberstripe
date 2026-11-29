@@ -8,11 +8,24 @@ import re
 import select
 import struct
 import subprocess
+import sys
 import tempfile
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 import wave
 import zipfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import flac_decode
+
+FIXTURES = Path(__file__).resolve().parent / 'fixtures'
+
+
+def wav_data(payload):
+    """Return the PCM payload of a canonical 44-byte WAVE file."""
+    assert payload[:4] == b'RIFF' and payload[8:12] == b'WAVE' and payload[36:40] == b'data'
+    assert int.from_bytes(payload[40:44], 'little') == len(payload) - 44
+    return payload[44:]
 
 
 def workflow(base, name, parcels):
@@ -31,8 +44,11 @@ def workflow(base, name, parcels):
     def get(action, expected=200):
         return request(capture + action, expected)
 
-    def release():
-        return request(capture+'release?start=1&end=4&profile=soft', 201, 'POST')
+    def release(window='start=1&end=4&profile=soft'):
+        return request(capture+'release?'+window, 201, 'POST')
+
+    def parcel(receipt):
+        return request('/parcels/'+receipt['id'])
 
     if name == 'intake':
         assert request('/captures') == ['cinder-a', 'vireo-b']
@@ -95,25 +111,118 @@ def workflow(base, name, parcels):
     if name == 'release':
         receipt = release()
         assert release()['id'] == receipt['id']
-        data = request('/parcels/'+receipt['id'])
+        data = parcel(receipt)
         assert hashlib.sha256(data).hexdigest() == receipt['id']
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
-            assert archive.read('sound.wav') == get('audition?start=1&end=4&profile=soft')
+            assert sorted(archive.namelist()) == ['register.json', 'sound.flac']
+            media = archive.read('sound.flac')
             table = json.loads(archive.read('register.json'))
             assert table['pictures'][1] == {'frame': 2, 'sample_start': 2000}
+        assert table['version'] == 2 and table['media'] == 'sound.flac'
+        # The frozen FLAC must decode to the very same WAV audition bytes.
+        decoded = flac_decode.decode(media)
+        assert decoded['rate'] == 48000 and decoded['frames'] == 6000
+        assert flac_decode.pcm_bytes(decoded['samples']) == wav_data(get('audition?start=1&end=4&profile=soft'))
+        assert 'wave' not in receipt and receipt['media']['sample_frames'] == 6000
         request(capture+'release?start=1&end=4&profile=absent', 400, 'POST')
-        return {'parcel': receipt['id'], 'frame_2': table['pictures'][1]}
+        return {'parcel': receipt['id'], 'frame_2': table['pictures'][1], 'bytes': receipt['bytes']}
     if name == 'verify':
         receipt = release()
         path = '/parcels/'+receipt['id']+'/verify'
-        assert request(path) == receipt
+        checked = request(path)
+        assert checked == receipt
+        names = {check['name'] for check in checked['checks']}
+        assert {'archive', 'encoding', 'content', 'frames', 'clock'} <= names
         blob = parcels / (receipt['id']+'.zip')
-        corrupt = bytearray(blob.read_bytes())
-        corrupt[50] ^= 1
+        original = blob.read_bytes()
+        corrupt = bytearray(original)
+        corrupt[len(corrupt) // 2] ^= 1
         blob.write_bytes(corrupt)
         request(path, 409)
         request('/parcels/'+'f'*64+'/verify', 404)
-        return {'verified_frames': receipt['wave']['sample_frames'], 'tamper_status': 409}
+        blob.write_bytes(original)
+        assert request(path) == receipt
+        return {'verified_frames': checked['media']['sample_frames'], 'tamper_status': 409}
+    if name == 'flac-identity':
+        receipt = release('start=1&end=4&profile=bench')
+        data = parcel(receipt)
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            media = archive.read('sound.flac')
+            table = json.loads(archive.read('register.json'))
+        decoded = flac_decode.decode(media)
+        content = hashlib.sha256(flac_decode.pcm_bytes(decoded['samples'])).hexdigest()
+        # Encoding identity covers the archived FLAC bytes; content identity
+        # covers the decoded PCM and is independent of how it was compressed.
+        assert table['identity']['encoding_sha256'] == hashlib.sha256(media).hexdigest() == receipt['audio']['encoding_sha256']
+        assert table['identity']['content_sha256'] == content == receipt['audio']['content_sha256']
+        assert table['identity']['sample_frames'] == decoded['frames'] == 6000
+        assert content == hashlib.sha256(wav_data(get('audition?start=1&end=4&profile=bench'))).hexdigest()
+        # A WAV re-encoding of the same samples shares the content identity but
+        # not the encoding identity.
+        with wave.open(io.BytesIO(get('audition?start=1&end=4&profile=bench'))) as wav:
+            wav_bytes = wav.readframes(wav.getnframes())
+        assert hashlib.sha256(wav_bytes).hexdigest() != table['identity']['encoding_sha256']
+        return {'encoding': table['identity']['encoding_sha256'][:12], 'content': content[:12], 'frames': decoded['frames']}
+    if name == 'flac-frames':
+        # A window with a middle gap, a nonzero start, and readable zero samples.
+        receipt = release('start=1&end=4&profile=bench')
+        data = parcel(receipt)
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            media = archive.read('sound.flac')
+            table = json.loads(archive.read('register.json'))
+        decoded = flac_decode.decode(media)
+        starts = [span['start'] for span in decoded['spans']]
+        assert starts[:1] == [42] and starts[1:] == [span['end'] for span in decoded['spans'][:-1]]
+        assert [hashlib.sha256(media[span['start']:span['end']]).hexdigest() for span in decoded['spans']] == table['media_frames']
+        aud = get('audition?start=1&end=4&profile=bench')
+        assert flac_decode.pcm_bytes(decoded['samples']) == wav_data(aud)
+        # Per-picture-frame content digests index the decoded stream 1:1.
+        rows = table['rows_per_frame']
+        content = flac_decode.pcm_bytes(decoded['samples'])
+        want = [hashlib.sha256(content[f*rows*4:(f+1)*rows*4]).hexdigest() for f in range(3)]
+        assert want == table['content_frames']
+        # Readable zero samples are preserved, not mistaken for gaps.
+        zero = get('trace?frame=1&row=169&profile=bench')
+        assert zero['status'] == 'readable' and zero['sample'] == [0, 0]
+        index = 169 * 2
+        assert decoded['samples'][index:index+2] == [0, 0]
+        # Middle gap zeros are real zeros on the clock, and start offsets map.
+        gap = get('coverage?start=1&end=4')
+        assert gap[1]['status'] == 'missing_sheet'
+        assert decoded['samples'][1770*2:1770*2+2] == [0, 0]
+        assert table['pictures'][0]['sample_start'] == 0 and table['pictures'][1]['sample_start'] == rows
+        # Publish the same window a second time: the archive, every encoded
+        # frame digest, and every decoded sample must repeat exactly.
+        repeat = release('start=1&end=4&profile=bench')
+        assert repeat['id'] == receipt['id']
+        assert request('/parcels/'+repeat['id']) == data
+        assert repeat['audio'] == receipt['audio'] and repeat['index']['media_frames'] == table['media_frames']
+        assert flac_decode.decode(media)['samples'] == decoded['samples']
+        return {'flac_frames': len(decoded['spans']), 'picture_frames': len(table['content_frames']),
+                'readable_zero': zero['sample'], 'republished': repeat['id']}
+    if name == 'legacy-parcel':
+        # A parcel written by the earlier WAV release path must verify byte for
+        # byte and still decode to the same samples, without being rewritten.
+        legacy = FIXTURES / 'legacy-cinder-a-1-4-soft.zip'
+        blob = legacy.read_bytes()
+        ident = hashlib.sha256(blob).hexdigest()
+        target = parcels / (ident+'.zip')
+        target.write_bytes(blob)
+        verified = request('/parcels/'+ident+'/verify')
+        assert verified['id'] == ident == verified['archive_sha256']
+        assert verified['index']['version'] == 1 and 'media' not in verified
+        assert verified['wave'] == {'rate': 48000, 'sample_frames': 6000, 'channels': 2}
+        with zipfile.ZipFile(io.BytesIO(blob)) as archive:
+            assert sorted(archive.namelist()) == ['register.json', 'sound.wav']
+            assert hashlib.sha256(archive.read('sound.wav')).hexdigest() == verified['audio']['encoding_sha256']
+        assert request('/parcels/'+ident) == blob
+        # The WAV preview path is unchanged for the same window.
+        with wave.open(io.BytesIO(get('audition?start=1&end=4&profile=soft'))) as wav:
+            preview = wav.readframes(wav.getnframes())
+        with zipfile.ZipFile(io.BytesIO(blob)) as archive:
+            stored = archive.read('sound.wav')
+            assert stored[44:] == preview
+        return {'legacy': ident, 'version': 1, 'wave_frames': 6000}
     if name == 'workbench':
         first = request('/').decode()
         assert 'data-reel="cinder-a"' in first and '画格探针' in first
@@ -153,6 +262,7 @@ def workflow(base, name, parcels):
 def main():
     names = (
         'intake calibration register coverage trace audition compare overlay release verify '
+        'flac-identity flac-frames legacy-parcel '
         'workbench window-inspection strip-projection'
     ).split()
     cli = argparse.ArgumentParser(description=__doc__)
