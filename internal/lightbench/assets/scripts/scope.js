@@ -2,12 +2,14 @@ import { compactNumber, position, statusName } from './client.js';
 import { context, fraction, vertical } from './canvas.js';
 
 const fills = { readable: '#29392f', missing_sheet: '#58352e', outside_capture: '#484741' };
+const activeLane = Object.freeze({ left: 0, right: 1 });
 
 export function scope(root, onPosition) {
   const canvas = root.querySelector('#waveform');
   const clock = root.querySelector('#scope-clock');
   const list = root.querySelector('#coverage-list');
-  let data, cursor, playhead;
+  const laneLabels = [...root.querySelectorAll('.lane-labels [data-lane]')];
+  let data, cursor, playhead, route = 'stereo';
   const first = () => data.window.start * data.rows_per_frame;
   const length = () => (data.window.end - data.window.start) * data.rows_per_frame;
 
@@ -28,6 +30,7 @@ export function scope(root, onPosition) {
     }
     for (let channel = 0; channel < 2; channel++) {
       const middle = (channel * .5 + .25) * height;
+      paint.globalAlpha = route === 'stereo' || activeLane[route] === channel ? 1 : .22;
       paint.fillStyle = '#748276';
       paint.fillRect(0, middle, width, 1);
       paint.save();
@@ -47,6 +50,7 @@ export function scope(root, onPosition) {
         paint.fillRect(binX, y, Math.max(1, x(bin.end) - binX), Math.max(1, extent));
       }
       paint.restore();
+      paint.globalAlpha = 1;
     }
     if (cursor !== undefined) vertical(paint, Math.max(1, x(cursor + .5)), height, '#f6a069');
     if (playhead !== undefined) vertical(paint, x(playhead), height, '#fbf5e6', true);
@@ -70,9 +74,26 @@ export function scope(root, onPosition) {
         return button;
       });
       list.replaceChildren(...runs);
+      syncLabels();
       draw();
     },
     select(frame, row) { cursor = frame * data.rows_per_frame + row; draw(); },
     playback(absolute) { playhead = absolute; draw(); },
+    route(next) {
+      route = next;
+      syncLabels();
+      draw();
+    },
   };
+
+  function syncLabels() {
+    const solo = activeLane[route];
+    laneLabels.forEach((label, channel) => {
+      const active = route === 'stereo' || solo === channel;
+      label.classList.toggle('lane-active', active);
+      label.classList.toggle('lane-muted', !active);
+      label.textContent = channel === 0 ? '左' : '右';
+      if (route !== 'stereo') label.append(`槽${solo === channel ? '·在听' : ''}`);
+    });
+  }
 }

@@ -10,7 +10,7 @@ const root = document.querySelector('main[data-reel]');
 const rail = film(root, select);
 const waveform = scope(root, select);
 const inspector = probe(root, select);
-const audio = audition(root, waveform.playback);
+const audio = audition(root, waveform.playback, waveform.route);
 const compare = comparison(root);
 const parcel = handoff(root);
 

@@ -12,7 +12,9 @@
 #strip-marker, #waveform { cursor: crosshair; }
 .scope-plot { display: grid; grid-template-columns: 1.2rem minmax(0, 1fr); gap: .34rem; margin-top: .5rem; }
 .lane-labels { display: grid; grid-template-rows: 1fr 1fr; color: #d6d4c2; font-size: .72rem; }
-.lane-labels span { align-self: center; }
+.lane-labels span { align-self: center; padding: .1rem .24rem; border-radius: .2rem; border: 1px solid transparent; transition: opacity .15s ease, background .15s ease; }
+.lane-labels .lane-active { color: #fff6e8; background: #4a5148; border-color: #7d8a7c; }
+.lane-labels .lane-muted { opacity: .35; }
 #waveform { width: 100%; height: 8.3rem; background: #1b201e; border-radius: .18rem; }
 .scope-legend { display: flex; flex-wrap: wrap; gap: .55rem .9rem; margin: .45rem 0; color: #dddacb; font-size: .73rem; }
 .scope-legend span::before { display: inline-block; width: .6rem; height: .6rem; margin-right: .28rem; border-radius: .13rem; content: ''; }
@@ -25,3 +27,10 @@
 .audition { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; margin-top: .55rem; border-top: 1px solid #4b4d43; padding-top: .66rem; }
 .audition audio { height: 2.35rem; max-width: 100%; }
 .audition span { color: #dddacb; font-size: .75rem; }
+.route-switch { display: flex; align-items: center; gap: .32rem; margin: 0; padding: .18rem .3rem; border: 1px solid #565a50; border-radius: .32rem; }
+.route-switch legend { padding: 0 .28rem; color: #cac9b9; font-size: .68rem; }
+.route-switch button { min-height: 1.95rem; padding: .2rem .55rem; background: #333832; color: #e9e3d0; border-color: #67685d; font-size: .74rem; }
+.route-switch button:hover:not(:disabled) { background: #44493f; }
+.route-switch button[aria-pressed="true"] { background: #6b452c; border-color: var(--signal); color: #fff7e7; }
+.route-switch button:disabled { opacity: .45; }
+.route-status { flex-basis: 100%; margin: .05rem 0 0; color: #e6d4bd !important; font-size: .72rem !important; line-height: 1.45; }
