@@ -59,8 +59,18 @@ type Sheet struct {
 	Digest string `json:"sha256"`
 }
 
+// Gray returns the scanner-native 16-bit intensity at (x, y). Registered
+// sheets are always 8- or 16-bit grayscale, so read their pixels directly
+// instead of boxing every sample into a color.Color interface.
 func (s Sheet) Gray(x, y int) uint16 {
-	return color.Gray16Model.Convert(s.Bitmap.At(x, y)).(color.Gray16).Y
+	switch bitmap := s.Bitmap.(type) {
+	case *image.Gray:
+		return uint16(bitmap.GrayAt(x, y).Y) * 257
+	case *image.Gray16:
+		return bitmap.Gray16At(x, y).Y
+	default:
+		return color.Gray16Model.Convert(s.Bitmap.At(x, y)).(color.Gray16).Y
+	}
 }
 
 type Reel struct {
