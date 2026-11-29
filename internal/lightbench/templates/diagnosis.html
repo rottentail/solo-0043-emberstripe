@@ -1,0 +1,34 @@
+{{define "diagnosis"}}
+<section class="detail diagnosis" aria-labelledby="diagnosis-title">
+  <div class="section-head"><h2 id="diagnosis-title">讨论用局部诊断图</h2><span id="diagnosis-status" class="section-note" role="status"></span></div>
+  <form id="diagnosis-form" class="diagnosis-form" aria-label="圈选局部范围与两个探针">
+    <label>画格<input name="frame" type="number" min="0" value="0" required></label>
+    <label>起始行<input name="row_start" type="number" min="0" value="0" required></label>
+    <label>截止行<input name="row_end" type="number" min="1" value="1" required></label>
+    <label>探针一<input name="probe1" type="number" min="0" value="0" required></label>
+    <label>探针二<input name="probe2" type="number" min="0" value="1" required></label>
+    <label>导出宽<input name="width" type="number" min="8" max="1024" value="320" required></label>
+    <label>导出高<input name="height" type="number" min="1" max="4096" value="120" required></label>
+    <label>对照宽<input name="alt_width" type="number" min="8" max="1024" value="640" required></label>
+    <label>对照高<input name="alt_height" type="number" min="1" max="4096" value="240" required></label>
+    <fieldset class="arm-picker">
+      <legend>点击画布填入</legend>
+      <label><input type="radio" name="arm" value="p1" checked> 探针一</label>
+      <label><input type="radio" name="arm" value="p2"> 探针二</label>
+    </fieldset>
+    <button type="submit">打开两种尺寸</button>
+  </form>
+  <div class="diagnosis-pair">
+    <figure class="diagnosis-frame">
+      <a id="diagnosis-open" class="section-note" hidden download>下载小图</a>
+      <img id="diagnosis-preview" alt="小尺寸局部诊断图" hidden>
+    </figure>
+    <figure class="diagnosis-frame">
+      <a id="diagnosis-alt-open" class="section-note" hidden download>下载对照图</a>
+      <img id="diagnosis-alt-preview" alt="对照尺寸局部诊断图" hidden>
+    </figure>
+  </div>
+  <button id="diagnosis-check" type="button" class="secondary" hidden>用随图证据复核</button>
+  <ul id="diagnosis-detail" class="diagnosis-detail" aria-live="polite"></ul>
+</section>
+{{end}}

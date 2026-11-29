@@ -27,10 +27,11 @@ type Station struct {
 }
 type CaptureInfo struct {
 	capture.Header
-	Digest    string      `json:"sha256"`
-	Available []int       `json:"available"`
-	Depths    map[int]int `json:"depths"`
-	Rate      int         `json:"sample_rate"`
+	Digest    string         `json:"sha256"`
+	Available []int          `json:"available"`
+	Depths    map[int]int    `json:"depths"`
+	Sheets    map[int]string `json:"sheet_sha256"`
+	Rate      int            `json:"sample_rate"`
 }
 
 func Open(scans, releases string) (*Station, error) {
@@ -57,10 +58,12 @@ func (s *Station) Reel(name string) (*capture.Reel, bool) {
 }
 func Info(reel *capture.Reel) CaptureInfo {
 	depths := make(map[int]int, len(reel.Sheets))
+	sheets := make(map[int]string, len(reel.Sheets))
 	for frame, sheet := range reel.Sheets {
 		depths[frame] = sheet.Depth
+		sheets[frame] = sheet.Digest
 	}
-	return CaptureInfo{Header: reel.Header, Digest: reel.Digest, Available: reel.Available(), Depths: depths, Rate: register.Rate(reel.Header)}
+	return CaptureInfo{Header: reel.Header, Digest: reel.Digest, Available: reel.Available(), Depths: depths, Sheets: sheets, Rate: register.Rate(reel.Header)}
 }
 func Mapping(reel *capture.Reel, frame, row int) (map[string]any, error) {
 	if frame < 0 || frame >= reel.Frames || row < 0 || row >= reel.Rows {
@@ -126,12 +129,18 @@ func Compare(reel *capture.Reel, w register.Window, a, b string) (map[string]any
 	}
 	return map[string]any{"left": first, "right": second, "left_clipped": ar.Clipped, "right_clipped": br.Clipped, "difference": readout.Compare(ar, br, w.Start*reel.Rows), "coverage": ar.Coverage}, nil
 }
-func Overlay(reel *capture.Reel, profile string, frame int) ([]byte, error) {
+
+// DiagnosticExport renders one local diagnostic image and returns the PNG
+// along with the evidence bytes embedded in it.
+func DiagnosticExport(reel *capture.Reel, profile string, spec view.Spec) (view.Result, error) {
+	if _, _, err := view.Plan(reel, spec); err != nil {
+		return view.Result{}, err
+	}
 	g, err := gauge.Measure(reel, profile)
 	if err != nil {
-		return nil, err
+		return view.Result{}, err
 	}
-	return view.Overlay(reel, g, frame)
+	return view.Export(reel, g, spec)
 }
 func (s *Station) Release(reel *capture.Reel, w register.Window, profile string) (parcel.Receipt, error) {
 	g, r, err := RenderWindow(reel, w, profile)

@@ -18,9 +18,9 @@ import zipfile
 def workflow(base, name, parcels):
     capture = '/captures/cinder-a/'
 
-    def request(path, expected=200, method='GET'):
+    def request(path, expected=200, method='GET', body=None):
         try:
-            response = urlopen(Request(base + path, method=method), timeout=8)
+            response = urlopen(Request(base + path, method=method, data=body), timeout=8)
         except HTTPError as error:
             response = error
         with response:
@@ -147,13 +147,106 @@ def workflow(base, name, parcels):
         request(prefix+'2', 404)
         request(prefix+'7', 400)
         return {'projection': '768×64', 'missing_status': 404}
+    if name == 'diagnosis-export':
+        return diagnosis_export(base, request, capture)
     raise ValueError(name)
+
+
+def png_evidence(blob):
+    """Read the tEXt evidence chunk without any image dependency."""
+    assert blob[:8] == b'\x89PNG\r\n\x1a\n'
+    offset = 8
+    while offset + 8 <= len(blob):
+        length = struct.unpack('>I', blob[offset:offset+4])[0]
+        kind = blob[offset+4:offset+8]
+        body = blob[offset+8:offset+8+length]
+        if kind == b'tEXt':
+            keyword, _, text = body.partition(b'\x00')
+            if keyword == b'emberstripe.evidence':
+                return json.loads(text)
+        offset += 12 + length
+    raise AssertionError('diagnostic PNG carries no evidence')
+
+
+def diagnosis_export(base, request, capture):
+    # The floor picks rows 100–300 of frame 1 and circles two probes three rows
+    # apart. The receiver opens the same local range at two export sizes.
+    def export(**params):
+        query = '&'.join(f'{key}={value}' for key, value in params.items())
+        return request(capture+'overlay?'+query)
+
+    small = export(frame=1, row_start=100, row_end=300, width=320, height=40,
+                   probe1=121, probe2=124, profile='bench')
+    large = export(frame=1, row_start=100, row_end=300, width=640, height=240,
+                   probe1=121, probe2=124, profile='bench')
+    assert struct.unpack('>II', small[16:24]) == (320, 40)
+    assert struct.unpack('>II', large[16:24]) == (640, 240)
+    small_evidence = png_evidence(small)
+    large_evidence = png_evidence(large)
+    assert small_evidence['export']['rows_per_pixel'] == 5
+    assert large_evidence['export']['rows_per_pixel'] == 200 / 240
+    # Both probes keep independent read addresses, so the samples differ even
+    # though the small export collapses them onto one display pixel.
+    assert [p['row'] for p in small_evidence['probes']] == [121, 124]
+    assert small_evidence['probes'][0]['readout']['sample'] != small_evidence['probes'][1]['readout']['sample']
+    shared = small_evidence['pixel_collision']
+    assert shared['shared_pixel'] and shared['pixel_y'] == 4 and shared['rows'] == [121, 124]
+    assert shared['independent_readout'] and [r['sample'] for r in shared['reads']] == [
+        p['readout']['sample'] for p in small_evidence['probes']]
+    # The larger export separates the same two rows onto distinct pixels.
+    assert 'pixel_collision' not in large_evidence
+    assert large_evidence['probes'][0]['pixel']['y'] != large_evidence['probes'][1]['pixel']['y']
+
+    def check(blob, expect=200):
+        return request(capture+'overlay/check', expect, 'POST', blob)
+
+    current = check(small)
+    assert current['capture']['match'] and current['summary'] == {
+        'reproducible': 2, 'partial': 0, 'annotation_only': 0, 'rescanned': 0, 'pending_rescan': 0}
+    assert all(probe['status'] == 'exact' for probe in current['probes'])
+
+    # A frame whose picture sheet is absent can still carry readable sound from
+    # the lead offset. The picture side stays annotation-only, but the sound
+    # sheet digest matches, so the sample positions are reproducible.
+    sound_only = export(frame=2, row_start=1770, row_end=2000, width=160, height=46,
+                        probe1=1780, probe2=1900, profile='bench')
+    sound_evidence = png_evidence(sound_only)
+    assert sound_evidence['picture']['available'] is False
+    assert sound_evidence['coverage'] == [
+        {'picture_row_start': 5770, 'picture_row_end': 6000, 'status': 'readable'}]
+    assert all(p['reproduce'] == {'picture': False, 'sound': True} for p in sound_evidence['probes'])
+    sound_check = check(sound_only)
+    assert sound_check['summary']['reproducible'] == 2
+    assert all(p['picture']['status'] == 'not_captured' and p['sound']['status'] == 'match'
+               for p in sound_check['probes'])
+
+    # A frame with neither picture nor readable sound exports only absence.
+    absent = export(frame=2, row_start=120, row_end=240, width=160, height=60,
+                    probe1=130, probe2=200, profile='bench')
+    absent_evidence = png_evidence(absent)
+    assert absent_evidence['picture']['available'] is False
+    assert all(probe['annotation_only'] for probe in absent_evidence['probes'])
+    absent_check = check(absent)
+    assert absent_check['summary']['annotation_only'] == 2
+
+    check(b'not a png', 400)
+    return {
+        'small': [320, 40], 'large': [640, 240],
+        'small_rows_per_pixel': 5,
+        'large_rows_per_pixel': round(large_evidence['export']['rows_per_pixel'], 3),
+        'shared_pixel': shared['pixel_y'],
+        'probe_rows': [p['row'] for p in small_evidence['probes']],
+        'probe_samples': [p['readout']['sample'] for p in small_evidence['probes']],
+        'reproducible': current['summary']['reproducible'],
+        'sound_only_reproducible': sound_check['summary']['reproducible'],
+        'annotation_only': absent_check['summary']['annotation_only'],
+    }
 
 
 def main():
     names = (
         'intake calibration register coverage trace audition compare overlay release verify '
-        'workbench window-inspection strip-projection'
+        'workbench window-inspection strip-projection diagnosis-export'
     ).split()
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('workflow', choices=['all', *names])

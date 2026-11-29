@@ -20,6 +20,8 @@ go run ./cmd/emberstripe -addr 127.0.0.1:7431 -scans var/scans -parcels var/parc
 
 选择另一个可用标定后点击「比较」，可看到共同可读位置的左右声道差值。「载入试听」获取应用窗口的 WAV，试听控件与探针共享原生采样时钟。「冻结交接包」生成含 WAV 和画格索引的 ZIP，支持下载和再次校验。工作台静态资源随 Go 程序内嵌，无需前端构建或在线资源。
 
+讨论群的截图往往只有几百像素宽。工作台的「讨论用局部诊断图」把画格行范围、两个探针和两种导出尺寸放在一起：小图用于群聊，对照图用于回工位核对。两个探针各自记录画格行、源声槽、灰度和采样；小图把相差几行的两行压到同一显示像素时，随图证据会标出共用像素并保留两份独立读数。每张 PNG 内嵌 `emberstripe.evidence` 文本块，列明卷摘要、局部范围、每行对应的像素行和每个位置所需的扫描页摘要。「用随图证据复核」把这些摘要与当前登记的扫描材料比对，区分可复现、仅在旧图标注，以及同名补扫已替换原页的情况。
+
 ## 从画格检查到交付
 
 在另一个终端运行以下命令。
@@ -34,6 +36,9 @@ curl "$base/captures/cinder-a/coverage?start=1&end=4"
 curl "$base/captures/cinder-a/trace?frame=0&row=400"
 curl "$base/captures/cinder-a/compare?start=1&end=4&profile=bench&against=soft"
 curl "$base/captures/cinder-a/overlay?frame=2&profile=bench" -o var/check.png
+curl "$base/captures/cinder-a/overlay?frame=1&row_start=100&row_end=300&width=320&height=40&probe1=121&probe2=124&profile=bench" -o var/check-small.png
+curl "$base/captures/cinder-a/overlay?frame=1&row_start=100&row_end=300&width=640&height=240&probe1=121&probe2=124&profile=bench" -o var/check-large.png
+curl -X POST --data-binary @var/check-small.png "$base/captures/cinder-a/overlay/check"
 curl "$base/captures/cinder-a/audition?start=1&end=4&profile=soft" -o var/listen.wav
 curl -X POST "$base/captures/cinder-a/release?start=1&end=4&profile=soft"
 ```

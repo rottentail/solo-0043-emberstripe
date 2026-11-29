@@ -319,6 +319,31 @@
         "register",
         "station"
       ]
+    },
+    {
+      "id": "diagnosis-export",
+      "name": "导出可讨论的局部诊断图",
+      "entry": "GET /captures/{name}/overlay",
+      "steps": [
+        "按画格与半开行范围取局部，按指定宽高缩放",
+        "为两个探针分别记录读址、灰度、采样与源页摘要",
+        "把证据写入 PNG 文本块，随图交给接收者",
+        "用当前扫描材料复核哪些位置可复现、哪些只是旧图标注"
+      ],
+      "success": "同一局部可用两种尺寸打开，探针读址独立且随图证据可复核",
+      "failure": "越界范围、过窄宽度、越界探针或非诊断图为 400",
+      "verification": "python3 examples/walkthrough.py diagnosis-export",
+      "module_ids": [
+        "httpapi",
+        "station",
+        "view",
+        "readout",
+        "register",
+        "capture",
+        "lightbench",
+        "bench-controls",
+        "bench-page"
+      ]
     }
   ],
   "complexity": {
